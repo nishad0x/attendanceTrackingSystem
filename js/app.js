@@ -650,10 +650,10 @@
 
       return `
         <tr class="${rowClass}" onclick="window.app.openMentorDrawer('${escapeHtml(m.id)}')">
-          <td onclick="event.stopPropagation()">
+          <td class="cell-select" onclick="event.stopPropagation()">
             <input type="checkbox" class="apple-checkbox row-select-cb" data-mentor-id="${escapeHtml(m.id)}" ${isSelected ? 'checked' : ''} aria-label="Select ${escapeHtml(m.name)}">
           </td>
-          <td>
+          <td class="cell-primary" data-label="Mentor">
             <div class="mentor-profile-cell">
               <div class="mentor-avatar">${escapeHtml(m.avatar)}</div>
               <div class="mentor-meta">
@@ -662,17 +662,17 @@
               </div>
             </div>
           </td>
-          <td>${escapeHtml(m.dept)}</td>
-          <td>
+          <td data-label="Department">${escapeHtml(m.dept)}</td>
+          <td data-label="Class & Lab">
             <div class="class-time-tag">${escapeHtml(m.scheduledClassTime || '09:30 AM')}</div>
             <span class="class-room-sub">${escapeHtml(m.classroom || 'Campus Lab')}</span>
           </td>
-          <td><span class="stamp-tag ${inClass}">${escapeHtml(m.checkIn)}</span></td>
-          <td><span class="pill ${pEval.badgeClass}">${escapeHtml(pEval.label)}</span></td>
-          <td><span class="stamp-tag ${outClass}">${escapeHtml(m.checkOut)}</span></td>
-          <td class="font-mono"><strong>${m.effectiveHours > 0 ? m.effectiveHours.toFixed(2) + 'h' : '0.00h'}</strong></td>
-          <td>${statusBadge}</td>
-          <td class="text-right" onclick="event.stopPropagation()">
+          <td data-label="Check-In"><span class="stamp-tag ${inClass}">${escapeHtml(m.checkIn)}</span></td>
+          <td data-label="Punctuality"><span class="pill ${pEval.badgeClass}">${escapeHtml(pEval.label)}</span></td>
+          <td data-label="Check-Out"><span class="stamp-tag ${outClass}">${escapeHtml(m.checkOut)}</span></td>
+          <td class="font-mono" data-label="Net Hours"><strong>${m.effectiveHours > 0 ? m.effectiveHours.toFixed(2) + 'h' : '0.00h'}</strong></td>
+          <td data-label="Status">${statusBadge}</td>
+          <td class="text-right cell-action" onclick="event.stopPropagation()">
             ${needsFix ? `
               <button class="btn btn-primary btn-xs" onclick="window.app.openReconcileModal('${escapeHtml(m.id)}')">Reconcile</button>
             ` : `
@@ -756,7 +756,7 @@
 
         return `
           <tr class="${m.status.includes('missing') ? 'row-exception' : ''}" onclick="window.app.openMentorDrawer('${escapeHtml(m.id)}')">
-            <td>
+            <td class="cell-primary" data-label="Mentor">
               <div class="mentor-profile-cell">
                 <div class="mentor-avatar">${escapeHtml(m.avatar)}</div>
                 <div class="mentor-meta">
@@ -765,16 +765,16 @@
                 </div>
               </div>
             </td>
-            <td>
+            <td data-label="Class & Lab">
               <strong>${escapeHtml(m.scheduledClassTime || '09:30 AM')}</strong><br>
               <small class="text-muted">${escapeHtml(m.classroom)}</small>
             </td>
-            <td><span class="stamp-tag ${m.checkIn.includes('--') ? 'stamp-missing' : 'stamp-in'}">${escapeHtml(m.checkIn)}</span></td>
-            <td><span class="pill ${pEval.badgeClass}">${escapeHtml(pEval.label)}</span></td>
-            <td><span class="stamp-tag ${m.checkOut.includes('--') ? 'stamp-missing' : 'stamp-out'}">${escapeHtml(m.checkOut)}</span></td>
-            <td><small style="color:var(--text-secondary); max-width:250px; display:inline-block;">${escapeHtml(suggestion)}</small></td>
-            <td>${statusBadge}</td>
-            <td class="text-right" onclick="event.stopPropagation()">${actionBtn}</td>
+            <td data-label="Check-In"><span class="stamp-tag ${m.checkIn.includes('--') ? 'stamp-missing' : 'stamp-in'}">${escapeHtml(m.checkIn)}</span></td>
+            <td data-label="Punctuality"><span class="pill ${pEval.badgeClass}">${escapeHtml(pEval.label)}</span></td>
+            <td data-label="Check-Out"><span class="stamp-tag ${m.checkOut.includes('--') ? 'stamp-missing' : 'stamp-out'}">${escapeHtml(m.checkOut)}</span></td>
+            <td class="cell-wide" data-label="Evidence"><small style="color:var(--text-secondary); max-width:250px; display:inline-block;">${escapeHtml(suggestion)}</small></td>
+            <td data-label="Status">${statusBadge}</td>
+            <td class="text-right cell-action" onclick="event.stopPropagation()">${actionBtn}</td>
           </tr>
         `;
       }).join('');
@@ -854,14 +854,14 @@
 
     dom.dispatchLogBody.innerHTML = campus.dispatchLogs.map(item => `
       <tr>
-        <td class="font-mono" style="font-size:0.74rem; white-space:nowrap;">${escapeHtml(item.time)}</td>
-        <td><strong>${escapeHtml(item.mentorName)}</strong><br><small class="text-muted font-mono">${escapeHtml(item.mentorId)}</small></td>
-        <td>
+        <td class="font-mono" data-label="Time" style="font-size:0.74rem; white-space:nowrap;">${escapeHtml(item.time)}</td>
+        <td class="cell-primary" data-label="Recipient"><strong>${escapeHtml(item.mentorName)}</strong><br><small class="text-muted font-mono">${escapeHtml(item.mentorId)}</small></td>
+        <td class="cell-wide" data-label="Trigger">
           <span class="badge badge-info">${escapeHtml(item.triggerType)}</span><br>
           <small class="text-muted">${escapeHtml(item.channel)}</small>
         </td>
-        <td><span class="pill ${item.status === 'Replied' ? 'pill-info' : 'pill-success'}">${escapeHtml(item.status)}</span></td>
-        <td><small style="color:var(--text-secondary); line-height:1.35; display:block;">${escapeHtml(item.reply)}</small></td>
+        <td data-label="Status"><span class="pill ${item.status === 'Replied' ? 'pill-info' : 'pill-success'}">${escapeHtml(item.status)}</span></td>
+        <td class="cell-wide" data-label="Reply"><small style="color:var(--text-secondary); line-height:1.35; display:block;">${escapeHtml(item.reply)}</small></td>
       </tr>
     `).join('');
 
@@ -991,14 +991,14 @@
 
       return `
         <tr onclick="window.app.openMentorDrawer('${escapeHtml(m.id)}')">
-          <td class="font-mono" style="font-weight:700;">${excId}</td>
-          <td><strong>${escapeHtml(m.name)}</strong><br><small class="text-muted">${escapeHtml(m.id)}</small></td>
-          <td><strong>${escapeHtml(m.scheduledClassTime || '09:30 AM')}</strong><br><small class="text-muted">${escapeHtml(m.classroom)}</small></td>
-          <td class="font-mono"><small>IN: <strong>${escapeHtml(m.checkIn)}</strong><br>OUT: <strong>${escapeHtml(m.checkOut)}</strong></small></td>
-          <td><strong>${escapeHtml(category)}</strong><br><small>${escapeHtml(pEval.label)}</small></td>
-          <td>${severity}</td>
-          <td>${resStatus}</td>
-          <td class="text-right" onclick="event.stopPropagation()">
+          <td class="font-mono" data-label="Exception ID" style="font-weight:700;">${excId}</td>
+          <td class="cell-primary" data-label="Mentor"><strong>${escapeHtml(m.name)}</strong><br><small class="text-muted">${escapeHtml(m.id)}</small></td>
+          <td data-label="Class & Lab"><strong>${escapeHtml(m.scheduledClassTime || '09:30 AM')}</strong><br><small class="text-muted">${escapeHtml(m.classroom)}</small></td>
+          <td class="font-mono" data-label="Punches"><small>IN: <strong>${escapeHtml(m.checkIn)}</strong><br>OUT: <strong>${escapeHtml(m.checkOut)}</strong></small></td>
+          <td class="cell-wide" data-label="Variance"><strong>${escapeHtml(category)}</strong><br><small>${escapeHtml(pEval.label)}</small></td>
+          <td data-label="Severity">${severity}</td>
+          <td data-label="Status">${resStatus}</td>
+          <td class="text-right cell-action" onclick="event.stopPropagation()">
             <button class="btn ${m.status === 'reconciled' ? 'btn-outline' : 'btn-primary'} btn-xs" onclick="window.app.openReconcileModal('${escapeHtml(m.id)}')">
               ${m.status === 'reconciled' ? 'Inspect' : 'Regularize'}
             </button>
@@ -1204,8 +1204,8 @@
           <td class="font-mono">${metrics.openExceptions}</td>
           <td>
             ${campus.auditLocked
-              ? '<span class="pill pill-success">Locked</span>'
-              : '<span class="pill pill-info">Live</span>'}
+          ? '<span class="pill pill-success">Locked</span>'
+          : '<span class="pill pill-info">Live</span>'}
           </td>
         </tr>
       `;
@@ -2614,7 +2614,7 @@
       if (urlParams.get('theme') === 'dark' || urlParams.get('theme') === 'light') {
         initialTheme = urlParams.get('theme');
       }
-    } catch (e) {}
+    } catch (e) { }
 
     applyTheme(initialTheme, false);
     initEvents();
