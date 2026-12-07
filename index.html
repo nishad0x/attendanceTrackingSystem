@@ -1,34 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CipherTrack | CipherSchools Partner Campus Attendance Desk</title>
-  <meta name="description" content="CipherSchools operational platform for tracking, reconciling, and governing attendance for 20 mentors deployed at university partner campuses via manual entries and Excel sheet imports.">
+  <title>CipherTrack | CipherSchools Campus Attendance Governance</title>
+  <meta name="description" content="CipherSchools operational platform engineered for tracking, reconciling, and governing mentor attendance across partner university campuses in India.">
   <link rel="icon" type="image/png" href="assets/cipherschools-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qTheme = params.get('theme');
+        if (qTheme === 'dark' || qTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', qTheme);
+        } else {
+          var raw = localStorage.getItem('ciphertrack_apple_platform_v4');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && (parsed.theme === 'dark' || parsed.theme === 'light')) {
+              document.documentElement.setAttribute('data-theme', parsed.theme);
+            }
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app-layout">
-    <!-- Top Operational Bar (macOS Frosted Glass Toolbar) -->
-    <header class="top-nav">
-      <!-- macOS Window Traffic Light Controls -->
-      <div class="mac-window-controls" aria-hidden="true">
-        <span class="mac-dot mac-dot-close" title="Close"></span>
-        <span class="mac-dot mac-dot-min" title="Minimize"></span>
-        <span class="mac-dot mac-dot-zoom" title="Zoom"></span>
-      </div>
 
+    <!-- ======================================================== -->
+    <!-- APPLE.COM/IN FROSTED GLASS GLOBAL NAVIGATION BAR         -->
+    <!-- ======================================================== -->
+    <header class="top-nav">
       <div class="nav-brand-group">
+        <!-- CipherSchools Brand -->
         <div class="brand-combo">
-          <!-- CipherSchools Brand (Strictly "CipherTrack" with no space) -->
           <div class="brand-item">
-            <img 
-              src="assets/cipherschools-logo.png" 
-              alt="CipherSchools Logo" 
+            <img
+              src="assets/cipherschools-logo.png"
+              alt="CipherSchools Logo"
               class="brand-logo-img"
               onerror="this.onerror=null; this.src='https://ik.imagekit.io/cipherschools/CipherSchools/Cipherschools_192x192_8mBbikbYO.png';"
             >
@@ -38,19 +53,16 @@
             </div>
           </div>
 
-          <!-- Collaboration Divider -->
-          <div class="brand-collab-divider" title="In partnership with">
-            <span>&times;</span>
-          </div>
+          <div class="brand-collab-divider" aria-hidden="true">×</div>
 
-          <!-- University Campus Selector Dropdown with Small Logo -->
+          <!-- Partner University Campus Switcher -->
           <div class="brand-item">
             <div class="university-dropdown-wrap" title="Switch Partner University Campus">
               <div class="campus-logo-badge">
-                <img 
+                <img
                   id="currentCampusLogo"
-                  src="assets/lpu-logo.svg" 
-                  alt="University Logo" 
+                  src="assets/lpu-logo.svg"
+                  alt="University Logo"
                   class="campus-logo-img"
                 >
               </div>
@@ -60,29 +72,82 @@
                 <option value="chitkara">Chitkara University</option>
                 <option value="thapar">Thapar Institute of Engg & Tech</option>
               </select>
+              <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Action Controls (Only Necessary Primary Tools) -->
+      <!-- Right Action Controls -->
       <div class="nav-actions">
-        <button id="btnOpenExcelModal" class="btn btn-excel btn-sm" title="Import attendance sheet from Excel / CSV">
-          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- Spotlight Search Trigger (⌘K) -->
+        <button id="btnOpenSpotlight" class="btn-spotlight" title="Quick Search & Commands (Ctrl+K / ⌘K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span class="spotlight-placeholder">Search mentors, actions…</span>
+          <kbd class="kbd-chip">⌘K</kbd>
+        </button>
+
+        <!-- Action Center Bell / Popover Trigger -->
+        <div class="notification-wrap">
+          <button id="btnNotificationCenter" class="btn-icon-pill" title="Pending Exceptions & Quick Actions" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-badge" id="navExceptionBadge">7</span>
+          </button>
+
+          <!-- Apple Popover Action Center -->
+          <div class="popover-panel" id="notificationPopover" aria-hidden="true">
+            <div class="popover-header">
+              <span>Pending Campus Exceptions</span>
+              <button class="popover-link" id="btnPopoverAutoReconcile">Auto-Pair All</button>
+            </div>
+            <div class="popover-list" id="notificationPopoverList">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="btnThemeToggle" class="btn-icon-pill" title="Toggle Light / Dark Appearance" aria-label="Toggle Theme">
+          <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <button id="btnOpenExcelModal" class="btn btn-excel btn-sm" title="Import attendance sheet from CSV / Excel">
+          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/>
             <line x1="12" y1="18" x2="12" y2="12"/>
             <line x1="9" y1="15" x2="15" y2="15"/>
           </svg>
-          <span>Import Excel Sheet</span>
+          <span>Import Sheet</span>
         </button>
 
-        <button id="btnOpenManualEntryModal" class="btn btn-secondary btn-sm" title="Manually record or edit a mentor punch">
-          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button id="btnOpenManualEntryModal" class="btn btn-primary btn-sm" title="Log or edit an individual mentor punch">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          <span>+ Log Manual Entry</span>
+          <span>Log Entry</span>
         </button>
       </div>
     </header>
@@ -90,148 +155,255 @@
     <!-- Operational Context Strip -->
     <div class="context-strip">
       <div class="context-item">
-        <span class="context-key">CipherSchools Lead:</span>
-        <span class="context-val">Naveen Kumar (On-Campus Operations)</span>
+        <span class="context-key">Ops Lead:</span>
+        <span class="context-val" id="contextOpsLead">Naveen Kumar</span>
       </div>
       <div class="context-divider"></div>
       <div class="context-item">
-        <span class="context-key">Selected Campus:</span>
-        <span class="context-val text-primary" id="contextUniversityName">Lovely Professional University (LPU), Phagwara, Punjab</span>
+        <span class="context-key">Partner Campus:</span>
+        <span class="context-val text-brand" id="contextUniversityName">Lovely Professional University (LPU), Phagwara, Punjab</span>
       </div>
       <div class="context-divider"></div>
       <div class="context-item">
-        <span class="context-key">Punctuality Rule:</span>
-        <span class="context-val">Class at 09:30 AM ➔ Must punch in before 09:30 AM</span>
+        <span class="context-key">Class Cutoff:</span>
+        <span class="context-val">Before 09:30 AM IST</span>
       </div>
       <div class="context-divider"></div>
-      <div class="context-item highlight">
-        <span class="context-key">Action Needed:</span>
-        <span class="context-val text-amber" id="unresolvedAlert">6 Mentors require attendance action</span>
+      <div class="context-item">
+        <span class="context-key">Shift Clock:</span>
+        <span class="context-val font-mono" id="liveIstClock">--:-- IST</span>
+      </div>
+      <div class="context-item highlight" id="auditLockStatusPill">
+        <span class="status-dot dot-amber" id="auditLockDot"></span>
+        <span class="context-val" id="unresolvedAlert">7 Mentors require action</span>
       </div>
     </div>
 
-    <!-- Navigation Tabs: Streamlined Architecture -->
-    <nav class="solution-tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab-dashboard" role="tab" id="tabNavDashboard">
-        <span class="tab-num">01</span>
-        <span class="tab-title">Solution 4: Accountability Dashboard</span>
-        <span class="tab-badge" id="badgeDashboardCompliance">85.0% On-Time</span>
-      </button>
+    <!-- Apple Segmented Navigation Bar -->
+    <div class="nav-tabs-shell">
+      <nav class="solution-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-dashboard" role="tab" id="tabNavDashboard">
+          <span class="tab-num">01</span>
+          <span class="tab-title">Accountability</span>
+          <span class="tab-badge" id="badgeDashboardCompliance">82.4% On-Time</span>
+        </button>
 
-      <button class="tab-btn" data-tab="tab-reconciliation" role="tab" id="tabNavReconciliation">
-        <span class="tab-num">02</span>
-        <span class="tab-title">Solution 1: Daily Attendance Reconciliation</span>
-        <span class="tab-badge badge-warning" id="badgeReconciliationDiscrepancies">5 Incomplete</span>
-      </button>
+        <button class="tab-btn" data-tab="tab-reconciliation" role="tab" id="tabNavReconciliation">
+          <span class="tab-num">02</span>
+          <span class="tab-title">Reconciliation</span>
+          <span class="tab-badge badge-warning" id="badgeReconciliationDiscrepancies">6 Incomplete</span>
+        </button>
 
-      <button class="tab-btn" data-tab="tab-reminders" role="tab" id="tabNavReminders">
-        <span class="tab-num">03</span>
-        <span class="tab-title">Solution 2: Automated Reminders</span>
-        <span class="tab-badge badge-info" id="badgeRemindersActive">3 Rules Active</span>
-      </button>
+        <button class="tab-btn" data-tab="tab-reminders" role="tab" id="tabNavReminders">
+          <span class="tab-num">03</span>
+          <span class="tab-title">Reminders</span>
+          <span class="tab-badge badge-info" id="badgeRemindersActive">3 Rules Active</span>
+        </button>
 
-      <button class="tab-btn" data-tab="tab-exceptions" role="tab" id="tabNavExceptions">
-        <span class="tab-num">04</span>
-        <span class="tab-title">Solution 3: Exception Reporting</span>
-        <span class="tab-badge badge-danger" id="badgeExceptionsPending">6 Exceptions</span>
-      </button>
+        <button class="tab-btn" data-tab="tab-exceptions" role="tab" id="tabNavExceptions">
+          <span class="tab-num">04</span>
+          <span class="tab-title">Exceptions</span>
+          <span class="tab-badge badge-danger" id="badgeExceptionsPending">7 Exceptions</span>
+        </button>
 
-      <button class="tab-btn" data-tab="tab-analysis" role="tab" id="tabNavAnalysis">
-        <span class="tab-num">05</span>
-        <span class="tab-title">Data Analysis & Trends</span>
-        <span class="tab-badge badge-info">SLA & Charts</span>
-      </button>
-    </nav>
+        <button class="tab-btn" data-tab="tab-analysis" role="tab" id="tabNavAnalysis">
+          <span class="tab-num">05</span>
+          <span class="tab-title">Intelligence & SLA</span>
+          <span class="tab-badge badge-info">Trends & ₹</span>
+        </button>
+      </nav>
+    </div>
 
     <!-- Main Content Area -->
     <main class="main-content">
 
       <!-- ========================================== -->
-      <!-- TAB 1: SOLUTION 4 - ACCOUNTABILITY DASHBOARD (CLEAN & FOCUSED) -->
+      <!-- TAB 1: ACCOUNTABILITY DASHBOARD            -->
       <!-- ========================================== -->
       <section id="tab-dashboard" class="tab-panel active" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h1 class="panel-title">Operational Accountability Dashboard</h1>
-            <p class="panel-desc" id="dashboardDesc">Real-time attendance oversight for 20 CipherSchools mentors deployed at <span id="dashboardUniName">Lovely Professional University (LPU)</span>. Evaluates scheduled class arrival punctuality (before 09:30 AM), sign-out completeness, and billing certainty.</p>
+
+        <!-- Apple.com/in Inspired Obsidian Hero Showcase Stage -->
+        <div class="apple-hero-stage">
+          <div class="hero-content-col">
+            <div class="hero-eyebrow" id="heroEyebrow">
+              <span class="live-pulse"></span>
+              <span>LIVE CAMPUS TELEMETRY • <span id="heroCampusTag">LPU PHAGWARA</span></span>
+            </div>
+            <h1 class="hero-headline" id="heroHeadline">Every mentor. Every lab. Verified.</h1>
+            <p class="hero-subhead" id="dashboardDesc">
+              Overseeing <strong id="heroCohortCount">20</strong> CipherSchools mentors at <span id="dashboardUniName">Lovely Professional University (LPU)</span>.
+              Verified payout assured: <strong class="hero-inr" id="heroProtectedINR">₹87,400</strong>
+              <span class="hero-sep">•</span>
+              Exposure at risk: <strong class="hero-risk-inr" id="heroAtRiskINR">₹27,200</strong>
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-apple-blue" id="btnHeroGoReconcile">
+                Reconcile Exceptions
+              </button>
+              <button class="btn btn-apple-outline-dark" id="btnHeroOpenAudit">
+                Official Audit Report
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
           </div>
-          <div class="header-action-group">
-            <span class="timestamp-tag">Mode: Manual Roster & Excel Import</span>
+
+          <!-- Apple Watch / Activity Triple Concentric Telemetry Rings -->
+          <div class="hero-rings-col">
+            <div class="activity-rings-card">
+              <div class="rings-svg-wrap">
+                <svg class="telemetry-rings-svg" viewBox="0 0 160 160" width="150" height="150" aria-label="Attendance Telemetry Rings">
+                  <!-- Track Circles -->
+                  <circle class="ring-track" cx="80" cy="80" r="66" stroke-width="11" />
+                  <circle class="ring-track" cx="80" cy="80" r="51" stroke-width="11" />
+                  <circle class="ring-track" cx="80" cy="80" r="36" stroke-width="11" />
+                  <!-- Progress Rings -->
+                  <circle id="ringVerifiedProgress" class="ring-progress ring-green" cx="80" cy="80" r="66" stroke-width="11" stroke-dasharray="414.69" stroke-dashoffset="145" />
+                  <circle id="ringPunctualityProgress" class="ring-progress ring-blue" cx="80" cy="80" r="51" stroke-width="11" stroke-dasharray="320.44" stroke-dashoffset="56" />
+                  <circle id="ringExitProgress" class="ring-progress ring-orange" cx="80" cy="80" r="36" stroke-width="11" stroke-dasharray="226.19" stroke-dashoffset="56" />
+                </svg>
+                <div class="rings-center-label">
+                  <span class="rings-center-val" id="ringCenterPct">65%</span>
+                  <span class="rings-center-sub">VERIFIED</span>
+                </div>
+              </div>
+              <div class="rings-legend">
+                <div class="ring-stat-item">
+                  <span class="ring-dot dot-green"></span>
+                  <div>
+                    <div class="ring-stat-label">Verified Complete</div>
+                    <div class="ring-stat-val" id="ringLegendVerified">13 / 20</div>
+                  </div>
+                </div>
+                <div class="ring-stat-item">
+                  <span class="ring-dot dot-blue"></span>
+                  <div>
+                    <div class="ring-stat-label">Pre-09:30 Punctuality</div>
+                    <div class="ring-stat-val" id="ringLegendPunctuality">82.4%</div>
+                  </div>
+                </div>
+                <div class="ring-stat-item">
+                  <span class="ring-dot dot-orange"></span>
+                  <div>
+                    <div class="ring-stat-label">Exit Sign-Out Integrity</div>
+                    <div class="ring-stat-val" id="ringLegendExit">75.0%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Metric KPI Cards: Essential High-Level Numbers -->
+        <!-- Apple Bento KPI Cards -->
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-title">Deployed Mentors</span>
-              <span class="kpi-icon icon-users">👥</span>
+              <span class="kpi-sf-badge sf-indigo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </span>
             </div>
             <div class="kpi-val" id="kpiTotalMentors">20</div>
             <div class="kpi-footer">
-              <span class="kpi-sub">Assigned across Tech Blocks</span>
+              <span class="kpi-sub" id="kpiCohortSub">Active across campus tech labs</span>
             </div>
           </div>
 
           <div class="kpi-card highlight-success">
             <div class="kpi-top">
               <span class="kpi-title">Verified Complete</span>
-              <span class="kpi-icon icon-check">✓</span>
+              <span class="kpi-sf-badge sf-green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
             </div>
-            <div class="kpi-val text-success" id="kpiVerifiedCount">14 <span class="kpi-denominator">/ 20</span></div>
+            <div class="kpi-val text-success" id="kpiVerifiedCount">13 <span class="kpi-denominator">/ 20</span></div>
             <div class="kpi-footer">
-              <span class="pill pill-success" id="kpiVerifiedPct">70.0% Complete</span>
-              <span class="kpi-sub">Signed IN & OUT successfully</span>
+              <span class="pill pill-success" id="kpiVerifiedPct">65.0% Complete</span>
             </div>
           </div>
 
           <div class="kpi-card highlight-danger">
             <div class="kpi-top">
               <span class="kpi-title">Attendance Exceptions</span>
-              <span class="kpi-icon icon-alert">⚠️</span>
+              <span class="kpi-sf-badge sf-red">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
             </div>
-            <div class="kpi-val text-danger" id="kpiExceptionsCount">6</div>
+            <div class="kpi-val text-danger" id="kpiExceptionsCount">7</div>
             <div class="kpi-footer">
-              <span class="pill pill-danger" id="kpiExceptionsDetail">4 Missing Out • 1 Missing In • 1 Absent</span>
+              <span class="pill pill-danger" id="kpiExceptionsDetail">4 Missing Out • 2 Missing In • 1 Absent</span>
             </div>
           </div>
 
           <div class="kpi-card highlight-brand">
             <div class="kpi-top">
               <span class="kpi-title">Class Punctuality Rate</span>
-              <span class="kpi-icon icon-chart">🎯</span>
+              <span class="kpi-sf-badge sf-orange">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </span>
             </div>
-            <div class="kpi-val text-primary" id="kpiComplianceScore">85.0%</div>
+            <div class="kpi-val text-primary" id="kpiComplianceScore">82.4%</div>
             <div class="kpi-footer">
-              <span class="kpi-sub text-muted">Punched before 09:30 AM class</span>
+              <div class="progress-bar-wrap" style="margin-top:4px;">
+                <div class="progress-bar-fill" id="kpiComplianceBar" style="width: 82.4%;"></div>
+              </div>
+              <span class="kpi-sub">Arrived before 09:30 AM cutoff</span>
             </div>
           </div>
         </div>
 
-        <!-- Mentors Operational Registry Table (Clean, Uncluttered Core Workspace) -->
+        <!-- Mentors Operational Registry Table -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title" id="tableHeaderTitle">Mentor Attendance & Class Punctuality Registry (20 Mentors)</h3>
-              <p class="card-subtitle">Comparing scheduled class start (09:30 AM) against actual check-in time (On-time vs. Late)</p>
+              <h3 class="card-title" id="tableHeaderTitle">Mentor Attendance &amp; Punctuality Registry (<span id="registryTotalCount">20</span> Mentors)</h3>
+              <p class="card-subtitle">Click any mentor row to inspect shift timeline, WhatsApp history, and verification notes</p>
             </div>
             <div class="filter-controls">
               <div class="search-box">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"/>
                   <path d="m21 21-4.35-4.35"/>
                 </svg>
-                <input type="text" id="dashboardSearchInput" placeholder="Search mentor, ID, dept...">
+                <input type="text" id="dashboardSearchInput" placeholder="Search mentor, ID, lab...">
               </div>
-              <select id="dashboardStatusFilter" class="form-select-sm">
-                <option value="all">All Mentors (20)</option>
-                <option value="on_time">Punched On Time (Before 09:30 AM)</option>
-                <option value="late">Punched Late (After 09:30 AM)</option>
-                <option value="exception">With Exceptions Only (6)</option>
-                <option value="missing_out">Missing Check-Out (4)</option>
-                <option value="missing_in">Missing Check-In (1)</option>
-                <option value="absent">Unreported / Absent (1)</option>
+              <select id="dashboardDeptFilter" class="form-select-sm" aria-label="Filter by department">
+                <option value="all">All Departments</option>
               </select>
+              <select id="dashboardStatusFilter" class="form-select-sm" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="on_time">On Time (&lt; 09:30 AM)</option>
+                <option value="late">Late Arrival (&gt; 09:30 AM)</option>
+                <option value="exception">All Exceptions</option>
+                <option value="missing_out">Missing Check-Out</option>
+                <option value="missing_in">Missing Check-In</option>
+                <option value="absent">Unreported / Absent</option>
+                <option value="reconciled">Reconciled</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnOpenAddMentorModal" title="Deploy a new mentor to this campus">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="8.5" cy="7" r="4"/>
+                  <line x1="20" y1="8" x2="20" y2="14"/>
+                  <line x1="23" y1="11" x2="17" y2="11"/>
+                </svg>
+                <span>Add Mentor</span>
+              </button>
             </div>
           </div>
 
@@ -239,14 +411,17 @@
             <table class="data-table" id="dashboardMentorsTable">
               <thead>
                 <tr>
-                  <th>Mentor ID & Name</th>
-                  <th>Department & Track</th>
+                  <th style="width: 36px;">
+                    <input type="checkbox" id="selectAllDashboardMentors" class="apple-checkbox" aria-label="Select all mentors">
+                  </th>
+                  <th>Mentor ID &amp; Name</th>
+                  <th>Department &amp; Track</th>
                   <th>Scheduled Class</th>
-                  <th>Actual Check-In</th>
-                  <th>Class Punctuality (Before 09:30 AM)</th>
-                  <th>Actual Check-Out</th>
+                  <th>Check-In</th>
+                  <th>Punctuality</th>
+                  <th>Check-Out</th>
                   <th>Net Hours</th>
-                  <th>Today's Status</th>
+                  <th>Status</th>
                   <th class="text-right">Action</th>
                 </tr>
               </thead>
@@ -259,23 +434,24 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 2: SOLUTION 1 - ATTENDANCE RECONCILIATION -->
+      <!-- TAB 2: ATTENDANCE RECONCILIATION           -->
       <!-- ========================================== -->
       <section id="tab-reconciliation" class="tab-panel" role="tabpanel">
         <div class="panel-header">
           <div>
+            <div class="panel-eyebrow">WORKFLOW ENGINE</div>
             <h1 class="panel-title">Daily Attendance Reconciliation Desk</h1>
-            <p class="panel-desc">Reconcile manual university sign-in sheets and imported Excel rosters against scheduled class start times (09:30 AM). Resolve missing check-outs, adjust punch timings, and eliminate billing gaps.</p>
+            <p class="panel-desc">Cross-check campus sign-in sheets and CSV imports against class schedules (09:30 AM – 05:00 PM). Auto-pair missing punches and lock an immutable audit trail.</p>
           </div>
           <div class="header-action-group">
             <button class="btn btn-secondary btn-sm" id="btnAutoPairCandidates">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
               Auto-Suggest Timetable Matches
             </button>
             <button class="btn btn-primary btn-sm" id="btnBatchReconcile">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
               </svg>
               Commit All Reconciled
@@ -283,49 +459,49 @@
           </div>
         </div>
 
-        <!-- Reconciliation Guide / Strategy Cards -->
+        <!-- 4-Step Pipeline -->
         <div class="reconcile-pipeline">
           <div class="pipeline-step">
-            <div class="step-num">Step 1</div>
+            <div class="step-num">Step 01</div>
             <div class="step-title">Attendance Ingestion</div>
-            <div class="step-desc">Via Excel sheet import or coordinator manual log.</div>
+            <div class="step-desc">Campus Excel / CSV or coordinator manual entry.</div>
             <div class="step-stat" id="statRawPunchesCount">20 Mentor Records</div>
           </div>
-          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-arrow">›</div>
           <div class="pipeline-step active">
-            <div class="step-num">Step 2</div>
+            <div class="step-num">Step 02</div>
             <div class="step-title">Class Schedule Check</div>
             <div class="step-desc">Evaluates arrival before 09:30 AM class start.</div>
-            <div class="step-stat text-amber" id="statUnpairedCount">5 Incomplete Records</div>
+            <div class="step-stat text-amber" id="statUnpairedCount">6 Incomplete Records</div>
           </div>
-          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-arrow">›</div>
           <div class="pipeline-step">
-            <div class="step-num">Step 3</div>
+            <div class="step-num">Step 03</div>
             <div class="step-title">Coordinator Regularization</div>
-            <div class="step-desc">Verify via classroom roster or LMS.</div>
+            <div class="step-desc">Verify via classroom roll call or lab roster.</div>
             <div class="step-stat" id="statResolvedCount">0 Resolved Today</div>
           </div>
-          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-arrow">›</div>
           <div class="pipeline-step">
-            <div class="step-num">Step 4</div>
-            <div class="step-title">Payroll & University Sign-off</div>
-            <div class="step-desc">Verified hours submitted to academic coordinators.</div>
-            <div class="step-stat text-success">Auditable Status</div>
+            <div class="step-num">Step 04</div>
+            <div class="step-title">University Audit Sign-off</div>
+            <div class="step-desc">Verified hours ready for stipend billing.</div>
+            <div class="step-stat text-success" id="statPipelineAuditState">Auditable Status</div>
           </div>
         </div>
 
-        <!-- Reconciliation Workspace -->
+        <!-- Reconciliation Matrix -->
         <div class="card mt-4">
           <div class="card-header">
             <div>
               <h3 class="card-title">Interactive Attendance Matching Matrix</h3>
-              <p class="card-subtitle">Verify recorded check-ins against 09:30 AM scheduled classes and 17:00 PM shift end</p>
+              <p class="card-subtitle">Verify recorded check-ins against 09:30 AM scheduled classes and 05:00 PM shift end</p>
             </div>
             <div class="filter-controls">
               <button class="btn btn-outline btn-xs" id="btnFilterReconcileNeedsAction">
-                Show Incomplete Only (<span id="reconcileNeedsActionCount">5</span>)
+                Incomplete Only (<span id="reconcileNeedsActionCount">6</span>)
               </button>
-              <button class="btn btn-outline btn-xs" id="btnFilterReconcileAll">Show All 20</button>
+              <button class="btn btn-outline btn-xs active-filter-btn" id="btnFilterReconcileAll">Show All (<span id="reconcileAllCount">20</span>)</button>
             </div>
           </div>
 
@@ -335,9 +511,9 @@
                 <tr>
                   <th>Mentor</th>
                   <th>Scheduled Class</th>
-                  <th>Actual Check-In</th>
+                  <th>Check-In</th>
                   <th>Punctuality Status</th>
-                  <th>Actual Check-Out</th>
+                  <th>Check-Out</th>
                   <th>System Suggestion / Evidence</th>
                   <th>Status</th>
                   <th class="text-right">Resolve Action</th>
@@ -350,63 +526,68 @@
           </div>
         </div>
 
-        <!-- Audit Log of Actions Taken Today -->
+        <!-- Audit Log -->
         <div class="card mt-4">
           <div class="card-header">
             <div>
               <h3 class="card-title">Coordinator Reconciliation Audit Trail</h3>
-              <p class="card-subtitle">Immutable log of manual adjustments and timetable validations for audit compliance</p>
+              <p class="card-subtitle">Persistent log of manual adjustments, imports, and timetable validations</p>
             </div>
-            <span class="badge badge-neutral" id="auditCountBadge">0 actions logged today</span>
+            <div class="filter-controls">
+              <span class="badge badge-neutral" id="auditCountBadge">0 actions logged today</span>
+              <button class="btn btn-outline btn-xs" id="btnExportAuditTrail">Export Audit Log</button>
+            </div>
           </div>
           <div class="card-body">
             <div class="audit-timeline" id="auditTimeline">
-              <div class="empty-state">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="16" y1="13" x2="8" y2="13"/>
-                  <line x1="16" y1="17" x2="8" y2="17"/>
-                  <polyline points="10 9 9 9 8 9"/>
-                </svg>
-                <p>No manual adjustments made yet today. Click "Reconcile / Adjust" on any mentor with an incomplete punch to log a resolution.</p>
-              </div>
+              <!-- Injected via JS -->
             </div>
           </div>
         </div>
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 3: SOLUTION 2 - AUTOMATED REMINDERS -->
+      <!-- TAB 3: AUTOMATED REMINDERS & SIMULATOR     -->
       <!-- ========================================== -->
       <section id="tab-reminders" class="tab-panel" role="tabpanel">
         <div class="panel-header">
           <div>
-            <h1 class="panel-title">Automated Reminders & Dispatch Engine</h1>
-            <p class="panel-desc">Proactive trigger rules to alert mentors before class starts (09:30 AM) and before shift end (17:00 PM). Reduces forgotten sign-ins and sign-outs automatically via WhatsApp and SMS.</p>
+            <div class="panel-eyebrow">PROACTIVE DISPATCH ENGINE</div>
+            <h1 class="panel-title">Automated Reminders &amp; WhatsApp Desk</h1>
+            <p class="panel-desc">Automated trigger rules alerting mentors 15 minutes before class starts (09:30 AM) and shift end (05:00 PM) via WhatsApp and SMS.</p>
           </div>
           <div class="header-action-group">
             <button class="btn btn-secondary btn-sm" id="btnTestTriggerMorning">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="5 3 19 12 5 21 5 3"/>
               </svg>
-              Simulate 09:15 AM Pre-Class Alert
+              Run 09:15 AM Alert
             </button>
             <button class="btn btn-primary btn-sm" id="btnTestTriggerEvening">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="5 3 19 12 5 21 5 3"/>
               </svg>
-              Simulate 16:45 PM Exit Sign-Out Alert
+              Run 04:45 PM Safeguard
             </button>
           </div>
         </div>
 
         <!-- 3 Trigger Rule Cards -->
         <div class="rules-grid">
-          <!-- Rule 1: Pre-Class Arrival Nudge -->
-          <div class="rule-card">
+          <!-- Rule 1 -->
+          <div class="rule-card" id="ruleCard1">
             <div class="rule-card-top">
-              <div class="rule-icon icon-sun">🌅</div>
+              <div class="rule-icon sf-orange">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5"/>
+                  <line x1="12" y1="1" x2="12" y2="3"/>
+                  <line x1="12" y1="21" x2="12" y2="23"/>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                  <line x1="1" y1="12" x2="3" y2="12"/>
+                  <line x1="21" y1="12" x2="23" y2="12"/>
+                </svg>
+              </div>
               <div class="rule-meta">
                 <span class="rule-tag">Rule #1 • Class Punctuality</span>
                 <h4 class="rule-name">09:15 AM Pre-Class Check-In Alert</h4>
@@ -418,35 +599,46 @@
             </div>
             <div class="rule-body">
               <div class="rule-param-row">
-                <span class="param-key">Trigger Time:</span>
-                <span class="param-val">09:15 AM (15m before 09:30 AM class)</span>
+                <span class="param-key">Trigger Time</span>
+                <span class="param-val">09:15 AM (15m before 09:30 AM)</span>
               </div>
               <div class="rule-param-row">
-                <span class="param-key">Condition:</span>
-                <span class="param-val text-amber">No check-in punch logged yet</span>
+                <span class="param-key">Condition</span>
+                <span class="param-val text-amber">No check-in punch logged</span>
               </div>
               <div class="rule-param-row">
-                <span class="param-key">Dispatch Channels:</span>
+                <span class="param-key">Channels</span>
                 <span class="param-val">WhatsApp + SMS push</span>
               </div>
               <div class="message-preview-bubble">
-                <span class="bubble-sender">CipherSchools Bot:</span>
-                <p>"Good morning {Mentor_Name}! Your scheduled session begins at 09:30 AM in {Classroom}. Please sign in before 09:30 AM to ensure on-time compliance."</p>
+                <span class="bubble-sender">CipherSchools Bot</span>
+                <p>"Good morning {Mentor}! Your session starts at 09:30 AM in {Lab}. Please sign in before 09:30 AM."</p>
               </div>
             </div>
             <div class="rule-footer">
-              <span class="rule-stats">Sent today: <strong id="rule1SentCount">2 alerts</strong></span>
+              <span class="rule-stats">Dispatched: <strong id="rule1SentCount">3 alerts</strong></span>
               <button class="btn btn-outline btn-xs" onclick="window.app.triggerRuleManually(1)">Test Trigger</button>
             </div>
           </div>
 
-          <!-- Rule 2: Evening Sign-Out Safeguard -->
-          <div class="rule-card">
+          <!-- Rule 2 -->
+          <div class="rule-card" id="ruleCard2">
             <div class="rule-card-top">
-              <div class="rule-icon icon-sunset">🌇</div>
+              <div class="rule-icon sf-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 18a5 5 0 0 0-10 0"/>
+                  <line x1="12" y1="9" x2="12" y2="2"/>
+                  <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/>
+                  <line x1="1" y1="18" x2="3" y2="18"/>
+                  <line x1="21" y1="18" x2="23" y2="18"/>
+                  <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/>
+                  <line x1="23" y1="22" x2="1" y2="22"/>
+                  <polyline points="16 5 12 9 8 5"/>
+                </svg>
+              </div>
               <div class="rule-meta">
                 <span class="rule-tag">Rule #2 • Sign-Out Safeguard</span>
-                <h4 class="rule-name">16:45 PM Shift-End Check-Out Reminder</h4>
+                <h4 class="rule-name">04:45 PM Shift-End Exit Reminder</h4>
               </div>
               <label class="switch" title="Toggle rule active status">
                 <input type="checkbox" id="ruleToggle2" checked>
@@ -455,34 +647,39 @@
             </div>
             <div class="rule-body">
               <div class="rule-param-row">
-                <span class="param-key">Trigger Time:</span>
-                <span class="param-val">16:45 PM (15 min before shift end)</span>
+                <span class="param-key">Trigger Time</span>
+                <span class="param-val">04:45 PM (15m before shift end)</span>
               </div>
               <div class="rule-param-row">
-                <span class="param-key">Condition:</span>
-                <span class="param-val text-amber">Checked-in, No exit punch yet</span>
+                <span class="param-key">Condition</span>
+                <span class="param-val text-amber">Checked in, no exit punch yet</span>
               </div>
               <div class="rule-param-row">
-                <span class="param-key">Dispatch Channels:</span>
-                <span class="param-val">WhatsApp + App Notification</span>
+                <span class="param-key">Channels</span>
+                <span class="param-val">WhatsApp + App Push</span>
               </div>
               <div class="message-preview-bubble">
-                <span class="bubble-sender">CipherSchools Bot:</span>
-                <p>"Hi {Mentor_Name}! Your scheduled session finishes at 17:00 PM. Please remember to record your exit punch on the register before leaving campus for full shift credit."</p>
+                <span class="bubble-sender">CipherSchools Bot</span>
+                <p>"Hi {Mentor}! Your session finishes at 05:00 PM. Please record your exit punch before leaving campus."</p>
               </div>
             </div>
             <div class="rule-footer">
-              <span class="rule-stats">Scheduled for: <strong>16:45 PM Today</strong></span>
+              <span class="rule-stats">Dispatched: <strong id="rule2SentCount">2 alerts</strong></span>
               <button class="btn btn-outline btn-xs" onclick="window.app.triggerRuleManually(2)">Test Trigger</button>
             </div>
           </div>
 
-          <!-- Rule 3: Coordinator Escalation Digest -->
-          <div class="rule-card">
+          <!-- Rule 3 -->
+          <div class="rule-card" id="ruleCard3">
             <div class="rule-card-top">
-              <div class="rule-icon icon-bell">🚨</div>
+              <div class="rule-icon sf-red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+              </div>
               <div class="rule-meta">
-                <span class="rule-tag">Rule #3 • Supervisor Escalation</span>
+                <span class="rule-tag">Rule #3 • Lead Escalation</span>
                 <h4 class="rule-name">09:40 AM Class Punctuality Digest</h4>
               </div>
               <label class="switch" title="Toggle rule active status">
@@ -492,49 +689,47 @@
             </div>
             <div class="rule-body">
               <div class="rule-param-row">
-                <span class="param-key">Trigger Time:</span>
-                <span class="param-val">09:40 AM (10 min after class start)</span>
+                <span class="param-key">Trigger Time</span>
+                <span class="param-val">09:40 AM (10m after class start)</span>
               </div>
               <div class="rule-param-row">
-                <span class="param-key">Condition:</span>
-                <span class="param-val text-amber">Any mentor missing or late</span>
+                <span class="param-key">Condition</span>
+                <span class="param-val text-amber">Any mentor late or missing</span>
               </div>
               <div class="rule-param-row">
-                <span class="param-key">Recipient:</span>
-                <span class="param-val">Naveen Kumar (CipherSchools Ops Lead)</span>
+                <span class="param-key">Recipient</span>
+                <span class="param-val" id="rule3Recipient">Naveen Kumar (Ops Lead)</span>
               </div>
               <div class="message-preview-bubble">
-                <span class="bubble-sender">Operations Alert:</span>
-                <p>"[Punctuality Digest] 17 mentors arrived before 09:30 AM class. 2 late arrivals (Rohan Varma, Siddharth Rao). 1 absent (Sneha Mukherjee)."</p>
+                <span class="bubble-sender">Operations Digest</span>
+                <p id="rule3DigestPreview">"[Digest] Loading live cohort summary..."</p>
               </div>
             </div>
             <div class="rule-footer">
-              <span class="rule-stats">Sent at: <strong>09:40 AM (Delivered)</strong></span>
-              <button class="btn btn-outline btn-xs" onclick="window.app.triggerRuleManually(3)">Test Trigger</button>
+              <span class="rule-stats">Status: <strong id="rule3SentCount">09:40 AM Delivered</strong></span>
+              <button class="btn btn-outline btn-xs" onclick="window.app.triggerRuleManually(3)">Send Digest</button>
             </div>
           </div>
         </div>
 
-        <!-- Live Dispatch Logs & Interactive WhatsApp Simulator -->
+        <!-- Live Dispatch Logs & Interactive iPhone 16 Pro Simulator -->
         <div class="dashboard-grid-two mt-4">
-          <!-- Dispatch Log Table -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 class="card-title">Today's Dispatch History</h3>
-                <p class="card-subtitle">Real-time status of outgoing alerts & mentor responses</p>
+                <p class="card-subtitle">Real-time status of outgoing alerts &amp; mentor responses</p>
               </div>
               <span class="badge badge-info" id="dispatchTotalCountBadge">6 Reminders Dispatched</span>
             </div>
             <div class="card-body p-0">
               <div class="table-container">
-                <table class="data-table" id="dispatchLogTable">
+                <table class="data-table data-table-compact" id="dispatchLogTable">
                   <thead>
                     <tr>
                       <th>Time</th>
                       <th>Mentor</th>
-                      <th>Trigger Type</th>
-                      <th>Channel</th>
+                      <th>Trigger &amp; Channel</th>
                       <th>Status</th>
                       <th>Reply Received</th>
                     </tr>
@@ -547,15 +742,15 @@
             </div>
           </div>
 
-          <!-- Interactive Simulator Phone Preview -->
+          <!-- Apple iPhone 16 Pro Simulator -->
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 class="card-title">Live WhatsApp Simulator</h3>
-                <p class="card-subtitle">Interactive WhatsApp delivery preview & mentor response flow</p>
+                <p class="card-subtitle">Interactive iOS preview with instant roster reconciliation from mentor replies</p>
               </div>
               <div class="simulator-select-wrap">
-                <select id="simTargetMentor" class="form-select-sm">
+                <select id="simTargetMentor" class="form-select-sm" aria-label="Select mentor for simulator">
                   <!-- Injected via JS -->
                 </select>
               </div>
@@ -589,21 +784,33 @@
 
                 <div class="phone-header">
                   <div class="phone-avatar">
-                    <img src="assets/cipherschools-logo.png" alt="CS" style="width:24px; height:24px; object-fit:contain;">
+                    <img src="assets/cipherschools-logo.png" alt="CS" style="width:22px; height:22px; object-fit:contain;">
                   </div>
                   <div class="phone-user">
                     <span class="phone-name">CipherSchools Desk</span>
-                    <span class="phone-status">Official Bot • Online</span>
+                    <span class="phone-status" id="simPhoneSubStatus">Official Bot • Online</span>
                   </div>
+                  <button class="btn-phone-sync" id="btnApplyFromChat" title="Reconcile mentor directly from reply confirmation">
+                    Sync Punch
+                  </button>
                 </div>
+
                 <div class="phone-messages" id="phoneChatThread">
                   <!-- Interactive messages rendered here -->
                 </div>
-                <div class="phone-input-bar">
-                  <input type="text" id="phoneQuickReplyInput" placeholder="Simulate mentor response..." value="In class lab 402, punched in!">
-                  <button class="btn btn-primary btn-xs" id="btnSendSimulatedReply">Reply</button>
+
+                <!-- Quick Reply Suggestions -->
+                <div class="phone-quick-chips">
+                  <button type="button" class="quick-chip" data-reply="In lab now, signed register at 09:15 AM.">Signed In 09:15</button>
+                  <button type="button" class="quick-chip" data-reply="Completed lab, signed out at 05:05 PM.">Signed Out 05:05 PM</button>
+                  <button type="button" class="quick-chip" data-reply="On approved academic leave today.">Approved Leave</button>
                 </div>
-                <!-- iOS Home Indicator -->
+
+                <div class="phone-input-bar">
+                  <input type="text" id="phoneQuickReplyInput" placeholder="Simulate mentor reply..." value="In class lab, signed register!">
+                  <button class="btn btn-primary btn-xs" id="btnSendSimulatedReply">Send</button>
+                </div>
+
                 <div class="iphone-home-bar">
                   <span class="home-indicator"></span>
                 </div>
@@ -614,17 +821,18 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 4: SOLUTION 3 - EXCEPTION REPORTING -->
+      <!-- TAB 4: EXCEPTION REPORTING                 -->
       <!-- ========================================== -->
       <section id="tab-exceptions" class="tab-panel" role="tabpanel">
         <div class="panel-header">
           <div>
+            <div class="panel-eyebrow">COMPLIANCE AUDIT</div>
             <h1 class="panel-title">Attendance Exception Reporting Desk</h1>
-            <p class="panel-desc">Audit violations including late arrivals (after 09:30 AM), missing check-outs, missing check-ins, and under-hour shifts. Export formal compliance reports for university stakeholders.</p>
+            <p class="panel-desc">Track late arrivals (&gt; 09:30 AM), missing check-outs, missing check-ins, and under-hour shifts. Export CSV ledgers or generate printable university governance documents.</p>
           </div>
           <div class="header-action-group">
             <button class="btn btn-secondary btn-sm" id="btnExportCSV">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
@@ -632,23 +840,22 @@
               Export CSV
             </button>
             <button class="btn btn-primary btn-sm" id="btnGeneratePDFReport">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
                 <line x1="16" y1="13" x2="8" y2="13"/>
                 <line x1="16" y1="17" x2="8" y2="17"/>
-                <polyline points="10 9 9 9 8 9"/>
               </svg>
-              Generate Official Audit Report
+              Official Audit Report
             </button>
           </div>
         </div>
 
-        <!-- Exception Summary Mini Cards -->
+        <!-- Exception Category Pills -->
         <div class="exception-summary-row">
           <div class="summary-pill active" data-filter="all">
             <span class="pill-label">All Exceptions</span>
-            <span class="pill-count" id="countAllExceptions">6</span>
+            <span class="pill-count" id="countAllExceptions">7</span>
           </div>
           <div class="summary-pill" data-filter="late_arrival">
             <span class="pill-label">Late Arrival (&gt; 09:30 AM)</span>
@@ -660,11 +867,11 @@
           </div>
           <div class="summary-pill" data-filter="missing_in">
             <span class="pill-label">Missing Check-In</span>
-            <span class="pill-count text-warning" id="countMissingIn">1</span>
+            <span class="pill-count text-amber" id="countMissingIn">2</span>
           </div>
           <div class="summary-pill" data-filter="under_hours">
             <span class="pill-label">Under-Hours (&lt; 7.5h)</span>
-            <span class="pill-count text-warning" id="countUnderHours">2</span>
+            <span class="pill-count text-amber" id="countUnderHours">2</span>
           </div>
           <div class="summary-pill" data-filter="unreported">
             <span class="pill-label">Absent / Zero Punches</span>
@@ -672,27 +879,21 @@
           </div>
         </div>
 
-        <!-- Exception Filtering & Data Grid -->
+        <!-- Live Discrepancy Registry -->
         <div class="card mt-4">
           <div class="card-header">
             <div>
               <h3 class="card-title">Live Discrepancy Registry</h3>
-              <p class="card-subtitle">Detailed ledger of every detected attendance variance and supervisor resolution status</p>
+              <p class="card-subtitle">Detected attendance variances and coordinator resolution workflow</p>
             </div>
             <div class="filter-controls">
-              <select id="exceptionDeptFilter" class="form-select-sm">
+              <select id="exceptionDeptFilter" class="form-select-sm" aria-label="Filter exceptions by department">
                 <option value="all">All Departments</option>
-                <option value="Data Science & AI">Data Science & AI</option>
-                <option value="Full Stack Web">Full Stack Web</option>
-                <option value="Cloud Computing">Cloud Computing</option>
-                <option value="Cybersecurity">Cybersecurity</option>
-                <option value="DevOps & SRE">DevOps & SRE</option>
-                <option value="Mobile Development">Mobile Development</option>
               </select>
-              <select id="exceptionResolutionFilter" class="form-select-sm">
+              <select id="exceptionResolutionFilter" class="form-select-sm" aria-label="Filter exceptions by status">
                 <option value="all">All Resolution States</option>
-                <option value="pending">Pending Review Only</option>
-                <option value="resolved">Resolved / Regularized</option>
+                <option value="pending">Action Required Only</option>
+                <option value="resolved">Reconciled / Verified</option>
               </select>
             </div>
           </div>
@@ -702,10 +903,10 @@
               <thead>
                 <tr>
                   <th>Exception ID</th>
-                  <th>Mentor ID & Name</th>
+                  <th>Mentor ID &amp; Name</th>
                   <th>Scheduled Class</th>
                   <th>Actual Punch Stamp</th>
-                  <th>Punctuality & Variance</th>
+                  <th>Punctuality &amp; Variance</th>
                   <th>Severity</th>
                   <th>Resolution Status</th>
                   <th class="text-right">Actions</th>
@@ -720,152 +921,189 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 5: DATA ANALYSIS & TRENDS (NEW REQUEST) -->
+      <!-- TAB 5: INTELLIGENCE, TRENDS & BILLING ₹    -->
       <!-- ========================================== -->
       <section id="tab-analysis" class="tab-panel" role="tabpanel">
         <div class="panel-header">
           <div>
-            <h1 class="panel-title">Data Analysis & University SLA Trends</h1>
-            <p class="panel-desc">In-depth statistical intelligence, class arrival timing flow, partner SLA governance health, and root-cause analysis for university stakeholders.</p>
+            <div class="panel-eyebrow">TELEMETRY &amp; FINANCIAL GOVERNANCE</div>
+            <h1 class="panel-title">Campus Intelligence &amp; SLA Trends</h1>
+            <p class="panel-desc">Real-time arrival distribution, 7-day university SLA trajectory, department breakdowns, and live stipend billing protection in INR (₹).</p>
           </div>
           <div class="header-action-group">
+            <div class="rate-input-pill" title="Adjust hourly mentor billing rate in INR">
+              <span>Rate: ₹</span>
+              <input type="number" id="hourlyRateInput" value="850" min="100" max="10000" step="50">
+              <span>/hr</span>
+            </div>
             <button class="btn btn-secondary btn-sm" id="btnExportDashboardSummary">
-              <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              Export SLA Summary
+              Export SLA Report (CSV)
             </button>
           </div>
         </div>
 
-        <!-- Upper Row: Hourly Distribution & SLA Health -->
+        <!-- Row 1: Dynamic Arrival Distribution + 7-Day Trend SVG -->
         <div class="dashboard-grid-two">
-          <!-- Class Arrival Punctuality Flow Visualizer -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Class Arrival Punctuality Flow</h3>
-                <p class="card-subtitle">Distribution of arrival punches relative to 09:30 AM class start</p>
+                <h3 class="card-title">Live Class Arrival Distribution</h3>
+                <p class="card-subtitle">Dynamically computed from active cohort check-ins relative to 09:30 AM</p>
               </div>
-              <span class="badge badge-source">Benchmark: &lt; 09:30 AM</span>
+              <span class="badge badge-source">Cutoff: &lt; 09:30 AM</span>
             </div>
             <div class="card-body">
               <div class="chart-timeline-bars" id="punchHourlyBars">
-                <!-- Injected via JavaScript -->
+                <!-- Dynamically computed via JS -->
               </div>
               <div class="chart-legend">
-                <span class="legend-item"><span class="legend-color in-color"></span> On-Time (Arrived before 09:30 AM)</span>
-                <span class="legend-item"><span class="legend-color late-color"></span> Late Arrival (Arrived after 09:30 AM)</span>
-                <span class="legend-item"><span class="legend-color missing-color"></span> Missing Entry Punch</span>
+                <span class="legend-item"><span class="legend-color in-color"></span> On-Time (&le; 09:30 AM)</span>
+                <span class="legend-item"><span class="legend-color late-color"></span> Late Arrival (&gt; 09:30 AM)</span>
+                <span class="legend-item"><span class="legend-color missing-color"></span> Missing Check-In</span>
               </div>
             </div>
           </div>
 
-          <!-- University Partner SLA & Audit Health -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">7-Day Punctuality &amp; Exit SLA Trajectory</h3>
+                <p class="card-subtitle">Weekly performance trend with live Today snapshot</p>
+              </div>
+              <span class="badge badge-info" id="slaTargetBadge">SLA Target: 85%</span>
+            </div>
+            <div class="card-body">
+              <div class="trend-svg-container" id="weeklyTrendChart">
+                <!-- Smooth Apple-style SVG line & area chart injected via JS -->
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-color trend-blue"></span> Punctuality Rate (%)</span>
+                <span class="legend-item"><span class="legend-color trend-green"></span> Exit Integrity (%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: SLA Status + Billing Protection (INR) -->
+        <div class="dashboard-grid-two mt-4">
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 class="card-title"><span id="slaCardUniName">Lovely Professional University</span> SLA Status</h3>
-                <p class="card-subtitle">Audit metrics reported to university academic administration</p>
+                <p class="card-subtitle">Live audit metrics for university academic administration</p>
               </div>
-              <span class="badge badge-success">SLA Compliant</span>
+              <span class="badge badge-success" id="slaOverallBadge">SLA Compliant</span>
             </div>
             <div class="card-body sla-body">
               <div class="sla-metric-row">
                 <div class="sla-info">
-                  <div class="sla-name">Pre-Class Arrival Integrity (Before 09:30 AM)</div>
-                  <div class="sla-desc">Ensures mentors are present in computer labs before students arrive</div>
+                  <div class="sla-name">Pre-Class Arrival Integrity (&lt; 09:30 AM)</div>
+                  <div class="sla-desc">Mentors logged inside labs prior to class start</div>
                 </div>
                 <div class="sla-val-group">
-                  <span class="sla-pct text-success" id="slaPunctualityPct">85.0%</span>
-                  <span class="sla-status pill pill-success">Within SLA</span>
+                  <span class="sla-pct text-success" id="slaPunctualityPct">82.4%</span>
+                  <span class="sla-status pill pill-success" id="slaPunctualityStatus">Within SLA</span>
                 </div>
               </div>
 
               <div class="sla-metric-row">
                 <div class="sla-info">
                   <div class="sla-name">Check-Out Logging Integrity</div>
-                  <div class="sla-desc">Mentors completing evening check-out record on sign-in register</div>
+                  <div class="sla-desc">Mentors recording evening exit sign-out</div>
                 </div>
                 <div class="sla-val-group">
                   <span class="sla-pct text-danger" id="slaExitIntegrityPct">75.0%</span>
-                  <span class="sla-status pill pill-danger">Review Needed</span>
+                  <span class="sla-status pill pill-danger" id="slaExitStatus">Review Needed</span>
                 </div>
               </div>
 
               <div class="sla-metric-row">
                 <div class="sla-info">
-                  <div class="sla-name">Class Hours Coverage Attainment</div>
-                  <div class="sla-desc">Minimum 7.5 verified hours per assigned day</div>
+                  <div class="sla-name">Full-Day Hours Coverage (&ge; 7.5h)</div>
+                  <div class="sla-desc">Verified shifts meeting daily instructional duration</div>
                 </div>
                 <div class="sla-val-group">
-                  <span class="sla-pct text-amber" id="slaHoursCoveragePct">82.5%</span>
-                  <span class="sla-status pill pill-warning">Needs Review</span>
+                  <span class="sla-pct text-amber" id="slaHoursCoveragePct">55.0%</span>
+                  <span class="sla-status pill pill-warning" id="slaCoverageStatus">Needs Review</span>
                 </div>
               </div>
 
               <div class="sla-callout">
-                <div class="sla-callout-icon">💡</div>
-                <div class="sla-callout-text">
-                  <strong>CipherSchools Analytics Insight:</strong> Mentors who arrive at lab blocks before 09:30 AM ensure uninterrupted curriculum delivery. Peak arrival window is between 08:50 AM and 09:15 AM.
+                <div class="sla-callout-icon sf-orange-text">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="16" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                  </svg>
+                </div>
+                <div class="sla-callout-text" id="slaDynamicInsight">
+                  Loading live analytics insight...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Billing Assurance &amp; Financial Exposure (₹)</h3>
+                <p class="card-subtitle">Stipend &amp; partner invoice impact computed dynamically at <span id="billingRateLabel">₹850</span>/hr</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="sla-metric-row">
+                <div class="sla-info">
+                  <div class="sla-name">Total Verified Teaching Hours</div>
+                  <div class="sla-desc">Committed attendance cleared for university billing</div>
+                </div>
+                <div class="sla-val-group">
+                  <span class="sla-pct text-success" id="kpiVerifiedHours">102.8 hrs</span>
+                  <span class="pill pill-success" id="kpiProtectedAmount">₹87,380</span>
+                </div>
+              </div>
+
+              <div class="sla-metric-row">
+                <div class="sla-info">
+                  <div class="sla-name">Uncertain Billing Risk Hours</div>
+                  <div class="sla-desc">Unreconciled punch gaps across cohort today</div>
+                </div>
+                <div class="sla-val-group">
+                  <span class="sla-pct text-amber" id="kpiBillingRisk">32.0 hrs</span>
+                  <span class="pill pill-danger" id="kpiRiskAmount">₹27,200</span>
+                </div>
+              </div>
+
+              <div class="sla-callout mt-3">
+                <div class="sla-callout-icon sf-blue-text">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </div>
+                <div class="sla-callout-text" id="billingCalloutText">
+                  Reconciling incomplete attendance punches before 06:30 PM eliminates financial ambiguity.
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Lower Row: Causes Breakdown & Governance Checklist -->
+        <!-- Row 3: Dynamic Root-Cause Breakdown + Multi-Campus Overview -->
         <div class="dashboard-grid-two mt-4">
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Common Causes Breakdown</h3>
-                <p class="card-subtitle">Operational root-cause analysis based on mentor comments</p>
+                <h3 class="card-title">Live Root-Cause Breakdown</h3>
+                <p class="card-subtitle">Categorized dynamically from current campus exception notes</p>
               </div>
             </div>
             <div class="card-body">
-              <div class="cause-bars">
-                <div class="cause-bar-row">
-                  <div class="cause-label-group">
-                    <span class="cause-name">Forgot paper / manual sign-out after class lab</span>
-                    <span class="cause-val">48% (12 cases)</span>
-                  </div>
-                  <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill bg-danger" style="width: 48%;"></div>
-                  </div>
-                </div>
-
-                <div class="cause-bar-row">
-                  <div class="cause-label-group">
-                    <span class="cause-name">Highway Transit / Traffic Delay causing late entry (>09:30 AM)</span>
-                    <span class="cause-val">24% (6 cases)</span>
-                  </div>
-                  <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill bg-amber" style="width: 24%;"></div>
-                  </div>
-                </div>
-
-                <div class="cause-bar-row">
-                  <div class="cause-label-group">
-                    <span class="cause-name">Academic Coordination Meeting with Faculty Lead</span>
-                    <span class="cause-val">16% (4 cases)</span>
-                  </div>
-                  <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill bg-info" style="width: 16%;"></div>
-                  </div>
-                </div>
-
-                <div class="cause-bar-row">
-                  <div class="cause-label-group">
-                    <span class="cause-name">Unscheduled Leave / Personal Emergency</span>
-                    <span class="cause-val">12% (3 cases)</span>
-                  </div>
-                  <div class="progress-bar-wrap">
-                    <div class="progress-bar-fill bg-muted" style="width: 12%;"></div>
-                  </div>
-                </div>
+              <div class="cause-bars" id="dynamicCausesContainer">
+                <!-- Computed dynamically via JS -->
               </div>
             </div>
           </div>
@@ -873,36 +1111,26 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Billing Risk & Hours Calculation</h3>
-                <p class="card-subtitle">Financial exposure mitigation for EdTech operations</p>
+                <h3 class="card-title">All Partner Campuses Comparison</h3>
+                <p class="card-subtitle">Click any university row to switch active campus workspace</p>
               </div>
             </div>
-            <div class="card-body">
-              <div class="sla-metric-row">
-                <div class="sla-info">
-                  <div class="sla-name">Uncertain Billing Risk Hours</div>
-                  <div class="sla-desc">Unreconciled punch gap across cohort today</div>
-                </div>
-                <div class="sla-val-group">
-                  <span class="sla-pct text-amber" id="kpiBillingRisk">19.5 <span style="font-size: 0.9rem; font-weight: normal;">hrs</span></span>
-                </div>
-              </div>
-
-              <div class="sla-metric-row">
-                <div class="sla-info">
-                  <div class="sla-name">Total Verified Teaching Hours Today</div>
-                  <div class="sla-desc">Committed attendance ready for university stipend invoice</div>
-                </div>
-                <div class="sla-val-group">
-                  <span class="sla-pct text-success">148.5 <span style="font-size: 0.9rem; font-weight: normal;">hrs</span></span>
-                </div>
-              </div>
-
-              <div class="sla-callout mt-3">
-                <div class="sla-callout-icon">📋</div>
-                <div class="sla-callout-text">
-                  Reconciling the 5 incomplete attendance punches before 18:30 PM will eliminate the 19.5 hrs billing risk and lock 100% attendance credit for university accounting.
-                </div>
+            <div class="card-body p-0">
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Campus Partner</th>
+                      <th>Cohort</th>
+                      <th>Punctuality</th>
+                      <th>Open Exceptions</th>
+                      <th>Audit Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="allCampusComparisonBody">
+                    <!-- Injected via JS -->
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -914,20 +1142,79 @@
     <!-- Footer -->
     <footer class="app-footer">
       <div class="footer-left">
-        <span>CipherTrack v3.0 • CipherSchools EdTech Operations Platform</span>
+        <span>CipherTrack</span>
         <span class="footer-dot">•</span>
-        <span>Class Punctuality & Manual/Excel Roster Engine</span>
+        <span>CipherSchools Campus Governance Engine</span>
       </div>
       <div class="footer-right">
-        <span id="footerCampusDisplay">Lovely Professional University (LPU) • Jalandhar-Delhi G.T. Road, Punjab</span>
+        <span id="footerCampusDisplay">Lovely Professional University (LPU) • Phagwara, Punjab</span>
         <span class="footer-dot">•</span>
-        <button id="btnResetDemoFooter" class="btn-link-reset" title="Reset all demo state">Reset Demo State</button>
+        <button id="btnResetDemoFooter" class="btn-link-reset" title="Reset active campus & demo state">Reset Campus Data</button>
       </div>
     </footer>
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL 1: REGULARIZE / RECONCILE DISCREPANCY MODAL -->
+  <!-- FLOATING BULK ACTION DOCK (APPEARS ON MULTI-ROW SELECT)  -->
+  <!-- ======================================================== -->
+  <div class="floating-bulk-dock" id="floatingBulkDock" aria-hidden="true">
+    <span class="bulk-count-label"><strong id="bulkSelectedCount">0</strong> mentors selected</span>
+    <div class="bulk-divider"></div>
+    <button class="btn btn-apple-blue btn-xs" id="btnBulkReconcile">Reconcile Selected</button>
+    <button class="btn btn-secondary btn-xs" id="btnBulkWhatsApp">Send WhatsApp Nudge</button>
+    <button class="btn btn-secondary btn-xs" id="btnBulkApproveLeave">Mark Approved Leave</button>
+    <button class="btn-dock-clear" id="btnBulkClear" title="Clear selection">✕</button>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- APPLE SLIDE-OVER MENTOR INSPECTOR DRAWER                 -->
+  <!-- ======================================================== -->
+  <div class="drawer-backdrop" id="mentorDrawerBackdrop" aria-hidden="true">
+    <aside class="inspector-drawer" id="mentorInspectorDrawer" role="dialog" aria-label="Mentor Details">
+      <div class="drawer-header">
+        <div class="mentor-profile-cell">
+          <div class="mentor-avatar mentor-avatar-lg" id="drawerAvatar">PN</div>
+          <div>
+            <h3 class="drawer-title" id="drawerMentorName">Priya Nair</h3>
+            <p class="drawer-sub" id="drawerMentorMeta">MTR-102 • Full Stack Web</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="drawerCloseBtn">&times;</button>
+      </div>
+
+      <div class="drawer-body" id="drawerBodyContent">
+        <!-- Injected via JS -->
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn btn-secondary btn-sm" id="btnDrawerEditPunch">Edit Punch</button>
+        <button class="btn btn-secondary btn-sm" id="btnDrawerSendNudge">WhatsApp Nudge</button>
+        <button class="btn btn-primary btn-sm" id="btnDrawerReconcile">Reconcile Record</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- SPOTLIGHT COMMAND PALETTE MODAL (⌘K / CTRL+K)            -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="spotlightModal" aria-hidden="true">
+    <div class="spotlight-dialog">
+      <div class="spotlight-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="spotlightSearchInput" placeholder="Search mentor name, ID, lab, campus, or command…" autocomplete="off">
+        <kbd class="kbd-chip">ESC</kbd>
+      </div>
+      <div class="spotlight-results" id="spotlightResults">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1: REGULARIZE / RECONCILE DISCREPANCY MODAL        -->
   <!-- ======================================================== -->
   <div class="modal-overlay" id="reconcileModal" aria-hidden="true">
     <div class="modal-dialog">
@@ -944,40 +1231,46 @@
           <div class="punch-box">
             <span class="punch-box-label">Recorded Check-In</span>
             <span class="punch-box-time text-success" id="modalCheckInTime">09:12 AM</span>
-            <span class="punch-box-sub" id="modalCheckInSub">Class Start: 09:30 AM (On-Time)</span>
+            <span class="punch-box-sub" id="modalCheckInSub">Class Start: 09:30 AM</span>
           </div>
           <div class="punch-divider">➔</div>
           <div class="punch-box">
             <span class="punch-box-label">Recorded Check-Out</span>
-            <span class="punch-box-time text-danger" id="modalCheckOutTime">--:-- (Missing)</span>
-            <span class="punch-box-sub">No sign-out recorded</span>
+            <span class="punch-box-time text-danger" id="modalCheckOutTime">--:--</span>
+            <span class="punch-box-sub" id="modalCheckOutSub">Missing Exit Punch</span>
           </div>
         </div>
 
         <div class="form-group mt-3">
-          <label class="form-label" for="regularizeActionType">Regularization Method:</label>
+          <label class="form-label" for="regularizeActionType">Regularization Method</label>
           <select id="regularizeActionType" class="form-select">
-            <option value="class_timetable">Pair with University Class Timetable (17:00 PM Exit)</option>
-            <option value="manual_override">Manual Punch Entry (Specify Time)</option>
-            <option value="mark_half_day">Approve as Half-Day (09:12 AM - 13:00 PM)</option>
-            <option value="excused_transit">Excused University Leave / Event</option>
+            <option value="class_timetable">Pair with Class Timetable (09:15 AM – 05:00 PM)</option>
+            <option value="manual_override">Manual Punch Time Override</option>
+            <option value="mark_half_day">Approve Half-Day Session (09:15 AM – 01:00 PM)</option>
+            <option value="excused_transit">Approved University Leave / Academic Duty</option>
           </select>
         </div>
 
-        <div class="form-group" id="manualTimeGroup" style="display: none;">
-          <label class="form-label" for="manualAdjustedTime">Adjusted Check-Out Time:</label>
-          <input type="time" id="manualAdjustedTime" class="form-input" value="17:00">
+        <div class="dashboard-grid-two" id="manualTimeGroup" style="display: none;">
+          <div class="form-group">
+            <label class="form-label" for="manualAdjustedInTime">Adjusted Check-In</label>
+            <input type="time" id="manualAdjustedInTime" class="form-input" value="09:15">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manualAdjustedTime">Adjusted Check-Out</label>
+            <input type="time" id="manualAdjustedTime" class="form-input" value="17:00">
+          </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="reconcileReason">Coordinator Verification Note / Proof:</label>
-          <input type="text" id="reconcileReason" class="form-input" placeholder="e.g. Verified with Course Head; mentor was teaching until 17:00 PM" value="Verified in Class Lab with student roll call.">
+          <label class="form-label" for="reconcileReason">Coordinator Verification Note / Proof</label>
+          <input type="text" id="reconcileReason" class="form-input" placeholder="e.g. Verified with Faculty Head; mentor taught until 05:00 PM">
         </div>
 
         <div class="callout callout-info">
-          <span class="callout-icon">ℹ️</span>
+          <span class="callout-icon">i</span>
           <div class="callout-text">
-            Regularizing this record will update the mentor's effective hours, resolve the open exception, and increase the cohort punctuality score in real time.
+            Applying this reconciliation updates effective hours, clears open exceptions, recalculates billing exposure in ₹, and logs to the immutable audit trail.
           </div>
         </div>
       </div>
@@ -990,40 +1283,48 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL 2: IMPORT EXCEL / CSV SHEET DATA -->
+  <!-- MODAL 2: REAL CSV / SHEET IMPORT DESK                    -->
   <!-- ======================================================== -->
   <div class="modal-overlay" id="excelImportModal" aria-hidden="true">
     <div class="modal-dialog modal-dialog-lg">
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Import Campus Attendance Sheet</h3>
-          <p class="modal-subtitle" id="excelModalSubtitle">Upload campus sign-in spreadsheet (.xlsx, .xls, .csv) for Lovely Professional University</p>
+          <p class="modal-subtitle" id="excelModalSubtitle">Upload CSV / TSV attendance export for active partner campus</p>
         </div>
         <button class="modal-close-btn" id="excelModalCloseBtn">&times;</button>
       </div>
 
       <div class="modal-body">
         <div class="dropzone" id="excelDropzone">
-          <div class="dropzone-icon">📊</div>
-          <div class="dropzone-title">Drag & drop your University Attendance Sheet here</div>
-          <div class="dropzone-desc">Supports Excel (.xlsx, .xls) and CSV (.csv) formats with columns: Mentor ID, Scheduled Class, Check In, Check Out</div>
-          <input type="file" id="excelFileInput" accept=".csv, .xlsx, .xls" style="display: none;">
-          <button class="btn btn-outline btn-sm mt-3" onclick="document.getElementById('excelFileInput').click()">Browse Files</button>
+          <div class="dropzone-icon sf-blue-text">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop your Campus CSV / TSV Attendance Sheet</div>
+          <div class="dropzone-desc">Parses real columns: Mentor_ID, Name, Department, Scheduled_Class, Check_In, Check_Out, Classroom</div>
+          <input type="file" id="excelFileInput" accept=".csv,.tsv,.txt" style="display: none;">
+          <button class="btn btn-outline btn-sm mt-3" onclick="document.getElementById('excelFileInput').click()">Browse Computer</button>
         </div>
 
         <div class="excel-sample-actions">
-          <span>Need a sample template?</span>
-          <div>
-            <button class="btn btn-outline btn-xs" id="btnDownloadTemplate">Download Template.csv</button>
-            <button class="btn btn-primary btn-xs" id="btnLoadSampleExcel">⚡ Load Demo University Sheet (20 Mentors)</button>
+          <span id="excelParseFileLabel">Need a template? Download active campus CSV, edit, and re-upload.</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-xs" id="btnDownloadTemplate">Download Campus CSV (20 rows)</button>
+            <button class="btn btn-primary btn-xs" id="btnLoadSampleExcel">Load Demo Complete Sheet</button>
           </div>
         </div>
 
         <!-- Preview Table -->
         <div class="preview-table-wrap" id="importPreviewWrap" style="display: none;">
-          <h4 style="font-size: 0.85rem; padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid var(--border-subtle);">
-            Parsed Sheet Data Preview (<span id="parsedRowCount">20</span> rows ready)
-          </h4>
+          <div class="preview-header-bar">
+            <span>Parsed Sheet Preview (<strong id="parsedRowCount">0</strong> rows • <strong id="parsedFileName">sheet.csv</strong>)</span>
+            <span class="pill pill-info" id="parsedDiffBadge">Ready to sync</span>
+          </div>
           <table class="data-table" id="excelPreviewTable" style="font-size: 0.78rem;">
             <thead>
               <tr>
@@ -1034,6 +1335,7 @@
                 <th>Punctuality</th>
                 <th>Check Out</th>
                 <th>Classroom</th>
+                <th>Sync Action</th>
               </tr>
             </thead>
             <tbody id="excelPreviewBody">
@@ -1045,19 +1347,19 @@
 
       <div class="modal-footer">
         <button class="btn btn-outline" id="excelModalCancelBtn">Cancel</button>
-        <button class="btn btn-primary" id="btnApplyExcelImport" disabled>Import & Update Attendance</button>
+        <button class="btn btn-primary" id="btnApplyExcelImport" disabled>Import &amp; Update Attendance</button>
       </div>
     </div>
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL 3: LOG / EDIT MANUAL ATTENDANCE ENTRY -->
+  <!-- MODAL 3: LOG / EDIT MANUAL ATTENDANCE ENTRY              -->
   <!-- ======================================================== -->
   <div class="modal-overlay" id="manualEntryModal" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Log Manual Attendance Entry</h3>
+          <h3 class="modal-title">Log / Edit Manual Attendance Entry</h3>
           <p class="modal-subtitle">Record individual mentor punch directly into CipherTrack</p>
         </div>
         <button class="modal-close-btn" id="manualModalCloseBtn">&times;</button>
@@ -1065,7 +1367,7 @@
 
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label" for="manualEntryMentorSelect">Select Mentor:</label>
+          <label class="form-label" for="manualEntryMentorSelect">Select Mentor</label>
           <select id="manualEntryMentorSelect" class="form-select">
             <!-- Injected via JS -->
           </select>
@@ -1073,30 +1375,31 @@
 
         <div class="dashboard-grid-two">
           <div class="form-group">
-            <label class="form-label" for="manualScheduledTime">Scheduled Class Time:</label>
+            <label class="form-label" for="manualScheduledTime">Scheduled Class Time</label>
             <input type="text" id="manualScheduledTime" class="form-input" value="09:30 AM">
           </div>
           <div class="form-group">
-            <label class="form-label" for="manualClassroom">Campus Block / Classroom:</label>
+            <label class="form-label" for="manualClassroom">Campus Block / Classroom</label>
             <input type="text" id="manualClassroom" class="form-input" value="Block 34, Lab 402">
           </div>
         </div>
 
         <div class="dashboard-grid-two">
           <div class="form-group">
-            <label class="form-label" for="manualEntryCheckIn">Actual Check-In Time:</label>
+            <label class="form-label" for="manualEntryCheckIn">Actual Check-In Time</label>
             <input type="time" id="manualEntryCheckIn" class="form-input" value="09:15">
-            <small class="text-muted">Class starts at 09:30 AM. Punching before 09:30 AM is On-Time.</small>
+            <small class="text-muted">Leave blank if Check-In is missing.</small>
           </div>
           <div class="form-group">
-            <label class="form-label" for="manualEntryCheckOut">Actual Check-Out Time:</label>
+            <label class="form-label" for="manualEntryCheckOut">Actual Check-Out Time</label>
             <input type="time" id="manualEntryCheckOut" class="form-input" value="17:00">
+            <small class="text-muted">Leave blank if Check-Out is missing.</small>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="manualEntryRemarks">Reason / Coordinator Remarks:</label>
-          <input type="text" id="manualEntryRemarks" class="form-input" placeholder="e.g. Verified from physical attendance sheet in CS department" value="Manually verified from faculty sign-in register.">
+          <label class="form-label" for="manualEntryRemarks">Coordinator Verification Remarks</label>
+          <input type="text" id="manualEntryRemarks" class="form-input" placeholder="e.g. Verified from physical attendance register">
         </div>
       </div>
 
@@ -1108,68 +1411,126 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL 4: OFFICIAL AUDIT REPORT MODAL (PDF / PRINT PREVIEW) -->
+  <!-- MODAL 4: ADD NEW MENTOR TO CAMPUS COHORT                 -->
+  <!-- ======================================================== -->
+  <div class="modal-overlay" id="addMentorModal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Deploy Mentor to Campus</h3>
+          <p class="modal-subtitle" id="addMentorCampusSubtitle">Add a new technical mentor to active campus cohort</p>
+        </div>
+        <button class="modal-close-btn" id="addMentorCloseBtn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="dashboard-grid-two">
+          <div class="form-group">
+            <label class="form-label" for="newMentorName">Full Name</label>
+            <input type="text" id="newMentorName" class="form-input" placeholder="e.g. Aarushi Khanna">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newMentorDept">Department / Track</label>
+            <input type="text" id="newMentorDept" class="form-input" placeholder="e.g. Generative AI">
+          </div>
+        </div>
+
+        <div class="dashboard-grid-two">
+          <div class="form-group">
+            <label class="form-label" for="newMentorClassroom">Assigned Classroom / Lab</label>
+            <input type="text" id="newMentorClassroom" class="form-input" placeholder="e.g. Block 34, GenAI Lab">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newMentorPhone">WhatsApp / Contact Number</label>
+            <input type="text" id="newMentorPhone" class="form-input" value="+91 98201 44199">
+          </div>
+        </div>
+
+        <div class="dashboard-grid-two">
+          <div class="form-group">
+            <label class="form-label" for="newMentorCheckIn">Initial Check-In (Optional)</label>
+            <input type="time" id="newMentorCheckIn" class="form-input" value="09:10">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newMentorCheckOut">Initial Check-Out (Optional)</label>
+            <input type="time" id="newMentorCheckOut" class="form-input" value="17:05">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="addMentorCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmAddMentor">Add to Cohort</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 5: OFFICIAL AUDIT REPORT MODAL (PRINT / LOCK)      -->
   <!-- ======================================================== -->
   <div class="modal-overlay" id="auditReportModal" aria-hidden="true">
     <div class="modal-dialog modal-dialog-lg">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Official Mentor Attendance & Governance Report</h3>
-          <p class="modal-subtitle" id="auditModalSubtitle">CipherSchools EdTech Operations & University Partnership Desk</p>
+          <h3 class="modal-title">Official Mentor Attendance &amp; Governance Report</h3>
+          <p class="modal-subtitle" id="auditModalSubtitle">CipherSchools EdTech Operations &amp; University Partnership Desk</p>
         </div>
         <button class="modal-close-btn" id="auditModalCloseBtn">&times;</button>
       </div>
 
       <div class="modal-body report-document" id="printableReportDoc">
         <div class="report-header">
-          <div class="report-org">
-            <h2 id="reportOrgHeading">CIPHERSCHOOLS • LOVELY PROFESSIONAL UNIVERSITY (LPU)</h2>
-            <p>MENTOR ATTENDANCE & CLASS PUNCTUALITY AUDIT RECORD • PUNJAB CAMPUS</p>
+          <div class="report-brand-lockup">
+            <img src="assets/cipherschools-logo.png" alt="CipherSchools" class="report-logo">
+            <div class="report-org">
+              <h2 id="reportOrgHeading">CIPHERSCHOOLS • LOVELY PROFESSIONAL UNIVERSITY (LPU)</h2>
+              <p id="reportSubHeading">MENTOR ATTENDANCE &amp; CLASS PUNCTUALITY AUDIT RECORD • PHAGWARA, PUNJAB</p>
+            </div>
           </div>
-          <div class="report-stamp">
-            <span class="stamp-box">AUDIT VERIFIED</span>
+          <div class="report-stamp" id="reportStampBox">
+            <span class="stamp-box" id="reportStampText">PENDING SIGN-OFF</span>
           </div>
         </div>
 
         <div class="report-meta-grid">
-          <div><strong>Date of Record:</strong> <span id="reportDate">October 28, 2026</span></div>
-          <div><strong>Cohort Size:</strong> 20 Deployed Mentors</div>
-          <div><strong>Standard Class Time:</strong> 09:30 AM (Shift: 09:00 AM – 17:00 PM)</div>
-          <div><strong>CipherSchools Lead:</strong> Naveen Kumar (Operations Coordinator)</div>
+          <div><strong>Date of Record:</strong> <span id="reportDate">Today</span></div>
+          <div><strong>Cohort Size:</strong> <span id="reportCohortSize">20 Deployed Mentors</span></div>
+          <div><strong>Standard Class Time:</strong> 09:30 AM (Shift: 09:00 AM – 05:00 PM)</div>
+          <div><strong>CipherSchools Lead:</strong> <span id="reportOpsLeadName">Naveen Kumar (Operations Lead)</span></div>
         </div>
 
         <div class="report-kpis-summary">
           <div class="report-kpi-item">
             <span class="rk-label">Pre-Class Punctuality</span>
-            <span class="rk-val" id="reportPunctualityRate">85.0%</span>
+            <span class="rk-val" id="reportPunctualityRate">82.4%</span>
           </div>
           <div class="report-kpi-item">
-            <span class="rk-label">Total Exceptions</span>
-            <span class="rk-val" id="reportExceptionTotal">6 Cases</span>
-          </div>
-          <div class="report-kpi-item">
-            <span class="rk-label">Reconciled by Lead</span>
-            <span class="rk-val" id="reportReconciledTotal">0 Cases</span>
+            <span class="rk-label">Open Exceptions</span>
+            <span class="rk-val" id="reportExceptionTotal">7 Cases</span>
           </div>
           <div class="report-kpi-item">
             <span class="rk-label">Total Verified Hours</span>
-            <span class="rk-val" id="reportTotalHours">148.5 hrs</span>
+            <span class="rk-val" id="reportTotalHours">102.8 hrs</span>
+          </div>
+          <div class="report-kpi-item">
+            <span class="rk-label">Protected Billing (₹)</span>
+            <span class="rk-val" id="reportBillingINR">₹87,380</span>
           </div>
         </div>
 
         <div class="report-table-wrap mt-3">
-          <h4>Cohort Attendance & Sign-In Ledger</h4>
+          <h4>Cohort Attendance &amp; Sign-In Ledger</h4>
           <table class="report-table" id="reportAuditTable">
             <thead>
               <tr>
-                <th>Mentor ID</th>
+                <th>ID</th>
                 <th>Mentor Name</th>
                 <th>Department</th>
-                <th>Scheduled Class</th>
+                <th>Class</th>
                 <th>Check-In</th>
-                <th>Punctuality (Before 09:30 AM)</th>
+                <th>Punctuality</th>
                 <th>Check-Out</th>
-                <th>Net Hours</th>
+                <th>Hours</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -1182,7 +1543,7 @@
         <div class="report-signature-row">
           <div class="sig-block">
             <div class="sig-line"></div>
-            <span>Naveen Kumar</span>
+            <span id="reportLeadSignName">Naveen Kumar</span>
             <small>CipherSchools Operational Lead</small>
           </div>
           <div class="sig-block">
@@ -1196,14 +1557,14 @@
       <div class="modal-footer">
         <button class="btn btn-outline" id="auditModalCancelBtn">Close</button>
         <button class="btn btn-secondary" onclick="window.print()">
-          <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 6 2 18 2 18 9"/>
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
             <rect x="6" y="14" width="12" height="8"/>
           </svg>
           Print / Save PDF
         </button>
-        <button class="btn btn-primary" id="btnConfirmAuditSignoff">Approve & Lock Audit</button>
+        <button class="btn btn-primary" id="btnConfirmAuditSignoff">Approve &amp; Lock Audit</button>
       </div>
     </div>
   </div>

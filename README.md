@@ -1,169 +1,161 @@
 <p align="center">
-  <img src="assets/cipherschools-logo.png" width="96" height="96" alt="CipherSchools Logo" />
+  <img src="assets/cipherschools-logo.png" width="92" height="92" alt="CipherSchools Logo" />
 </p>
 
 <h1 align="center">CipherTrack</h1>
 
 <p align="center">
-  <strong>EdTech Mentor Attendance Governance & Reconciliation Desk</strong><br>
-  Built for CipherSchools Operational Coordinators overseeing 20 mentors deployed at university partner campuses.
+  <strong>EdTech Mentor Attendance Governance &amp; Campus Telemetry Platform</strong><br>
+  Engineered with an <a href="https://www.apple.com/in/">Apple India</a> design aesthetic for CipherSchools Operational Coordinators across Indian partner universities.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Production--Ready-success?style=flat-square&color=10b981" alt="Status" />
-  <img src="https://img.shields.io/badge/Design-Apple%20Human%20Interface%20Guidelines-black?style=flat-square&logo=apple" alt="Apple HIG" />
-  <img src="https://img.shields.io/badge/Mentors-20%20Deployed%20Cohort-blue?style=flat-square&color=0071e3" alt="Cohort" />
-  <img src="https://img.shields.io/badge/Punctuality_Rule-Before%2009%3A30%20AM-orange?style=flat-square&color=ff9500" alt="Punctuality Rule" />
-  <img src="https://img.shields.io/badge/Shift_End-17%3A00%20PM-amber?style=flat-square&color=ff9f0a" alt="Shift End" />
-  <img src="https://img.shields.io/badge/Zero_Dependencies-Vanilla_JS_%26_CSS3-black?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/Design-Apple%20India%20%26%20HIG-000000?style=flat-square&logo=apple" alt="Apple Design" />
+  <img src="https://img.shields.io/badge/Campuses-4%20Partner%20Universities-0071e3?style=flat-square" alt="Campuses" />
+  <img src="https://img.shields.io/badge/Punctuality_Rule-Before%2009%3A30%20AM%20IST-f56300?style=flat-square" alt="Punctuality Rule" />
+  <img src="https://img.shields.io/badge/Billing_Engine-Live%20INR%20(%E2%82%B9)-248a3d?style=flat-square" alt="Billing Engine" />
+  <img src="https://img.shields.io/badge/Zero_Dependencies-Vanilla%20JS%20%26%20CSS3-1d1d1f?style=flat-square" alt="Tech Stack" />
 </p>
 
 ---
 
 <p align="center">
-  <img src="assets/screenshots/01-dashboard.png" width="95%" alt="CipherTrack Operational Dashboard Preview" style="border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+  <img src="assets/screenshots/01-dashboard.png" width="96%" alt="CipherTrack Accountability Dashboard" />
 </p>
 
 ---
 
-## 📌 Executive Overview
+## Executive Overview
 
-CipherSchools deploys **20 technical mentors** to partner university campuses (Lovely Professional University, Chandigarh University, Chitkara, and Thapar). Because academic buildings and lecture halls lack biometric hardware:
+CipherSchools deploys technical mentor cohorts across partner university campuses where lecture halls and labs do not rely on biometric attendance hardware:
 
-* **Manual Rosters & CSV Exports**: Attendance is tracked via sign-in sheets and daily university Excel uploads.
-* **09:30 AM Class Cutoff**: Mentors must be present in assigned classrooms and logged in **before 09:30 AM**.
-* **Incomplete Evening Punches**: Lab sessions frequently lead to forgotten **17:00 PM** check-outs.
-* **Billing & Audit Risk**: Missing punches introduce stipend calculation friction and partner compliance gaps.
-
-**CipherTrack** provides a unified desk to reconcile rosters against academic timetables, automate WhatsApp arrival/exit alerts, resolve discrepancies in one click, and lock auditable university reports.
+* **09:30 AM IST Cutoff**: Mentors must arrive inside assigned labs before `09:30 AM` and log evening sign-out at `05:00 PM`.
+* **Multi-Campus Operations**: Switch seamlessly between **LPU**, **Chandigarh University**, **Chitkara University**, and **Thapar Institute**—each with independent 20-mentor cohorts, classrooms, leads, and `localStorage` persistence.
+* **Real CSV/TSV Roster Ingestion**: Drag-and-drop real university attendance spreadsheets with change diffs (`Updates Punch` / `New Mentor`), or log manual entries.
+* **Financial Assurance (`₹`)**: Real-time billing exposure and stipend protection calculated dynamically in INR.
 
 ---
 
-## 🏛️ Partner Campus Deployments
-
-CipherTrack dynamically switches campus configurations, shift rules, and reporting formats across our partner institutions:
+## Partner Campus Deployments
 
 <div align="center">
 
 | Lovely Professional University | Chandigarh University | Chitkara University | Thapar Institute |
 | :---: | :---: | :---: | :---: |
-| <img src="assets/lpu-logo.svg" height="38" alt="LPU Logo" /> | <img src="assets/cu-logo.png" height="38" alt="CU Logo" /> | <img src="assets/chitkara-logo.svg" height="38" alt="Chitkara Logo" /> | <img src="assets/thapar-logo.svg" height="38" alt="Thapar Logo" /> |
+| <img src="assets/lpu-logo.svg" height="36" alt="LPU Logo" /> | <img src="assets/cu-logo.png" height="36" alt="CU Logo" /> | <img src="assets/chitkara-logo.svg" height="36" alt="Chitkara Logo" /> | <img src="assets/thapar-logo.svg" height="36" alt="Thapar Logo" /> |
 | **LPU Phagwara** | **CU Mohali** | **Chitkara Rajpura** | **TIET Patiala** |
 
 </div>
 
 ---
 
-## 📐 System Architecture & Workflow
+## Core Capabilities & Platform Previews
+
+### 1. Accountability Telemetry & Dark Mode
+* **Obsidian Telemetry Hero**: Live `₹` billing assurance and concentric triple activity rings (Verified Complete, Pre-09:30 Punctuality, Exit Integrity).
+* **Inspector Drawer & Bulk Dock**: Click any mentor row for shift timeline & audit inspection, or multi-select rows for batch reconciliation, WhatsApp nudges, or approved leave.
+* **Spotlight (`⌘K` / `Ctrl+K`) & Adaptive Dark Mode**: Instant keyboard search across mentors, commands, and campuses with full Light/Dark theme switching.
+
+<p align="center">
+  <img src="assets/screenshots/07-dark-mode.png" width="96%" alt="CipherTrack Apple Dark Mode" />
+</p>
+
+---
+
+### 2. Daily Attendance Reconciliation & Immutable Audit Trail
+* **Timetable Matrix**: Auto-suggest timetable pairing (`09:15 AM – 05:00 PM`), manual time overrides, and half-day/leave regularization.
+* **Coordinator Audit Log**: Tracks every reconciliation, CSV batch import, manual punch, and audit lock with timestamps and exportable CSV.
+
+<p align="center">
+  <img src="assets/screenshots/02-reconciliation.png" width="96%" alt="Daily Attendance Reconciliation Desk" />
+</p>
+
+---
+
+### 3. Automated Reminders & Live iPhone Simulator
+* **Configurable Rule Toggles**: Persistable iOS toggles for `09:15 AM Pre-Class Alert`, `04:45 PM Exit Safeguard`, and `09:40 AM Lead Punctuality Digest`.
+* **Two-Way WhatsApp Sync**: Simulate mentor replies with quick-reply chips and apply confirmations directly to the roster via **Sync Punch**.
+
+<p align="center">
+  <img src="assets/screenshots/03-reminders-whatsapp.png" width="96%" alt="Automated Reminders & Live WhatsApp Simulator" />
+</p>
+
+---
+
+### 4. Intelligence, 7-Day SLA Trends & INR (`₹`) Exposure
+* **Live Distributions & SVG Trajectory**: Arrival timing distribution and 7-day punctuality/exit curves recomputed automatically on every edit.
+* **Cross-Campus Comparison & Dynamic Root Causes**: Compare live SLA compliance across all 4 universities and adjust hourly mentor billing rates (`₹/hr`).
+
+<p align="center">
+  <img src="assets/screenshots/06-intelligence-trends.png" width="96%" alt="Campus Intelligence & SLA Trends" />
+</p>
+
+---
+
+### 5. Exception Desk & Printable University Audit Report
+* **Granular Exception Filtering**: Filter by Late Arrival, Missing Check-Out, Missing Check-In, Under-Hours (`< 7.5h`), or Absent.
+* **Print-Ready Sign-Off & Lock**: Generate formal university governance reports with `@media print` styling, signature blocks, and persistent audit locking.
+
+<p align="center">
+  <img src="assets/screenshots/05-university-audit-report.png" width="96%" alt="Official University Audit Report" />
+</p>
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    A["📄 Campus Excel / Manual Sign-in"] --> B["⚡ CipherTrack Engine"]
-    C["📅 Scheduled Class Timetable (09:30 AM)"] --> B
+    A["Campus CSV / Manual Entry"] --> B["CipherTrack State Engine"]
+    C["Class Schedule (09:30 AM IST)"] --> B
 
     subgraph Governance Core
-        B --> D{"Class Arrival Check"}
-        D -- "Before 09:30 AM" --> E["✓ On-Time Verified"]
-        D -- "After 09:30 AM" --> F["⚠️ Late Flag + Supervisor Alert"]
-        D -- "Missing Punch" --> G["🔍 Auto-Suggest Reconciliation"]
+        B --> D{"Arrival & Exit Check"}
+        D -- "Before 09:30 AM" --> E["On-Time Verified"]
+        D -- "After 09:30 AM" --> F["Late Arrival Flag"]
+        D -- "Missing Punch" --> G["Auto-Pair / Reconcile"]
     end
 
-    subgraph Automated Dispatch
-        B --> H["📱 09:15 AM Pre-Class WhatsApp Alert"]
-        B --> I["📱 16:45 PM Exit Safeguard Reminder"]
-        B --> J["📊 09:40 AM Supervisor Digest"]
+    subgraph Proactive Dispatch
+        B --> H["09:15 AM Pre-Class Alert"]
+        B --> I["04:45 PM Exit Safeguard"]
+        B --> J["WhatsApp Reply Sync"]
     end
 
-    G --> K["✍️ Coordinator Sign-Off"]
-    E --> L["📜 Locked University Payroll Report"]
+    G --> K["Immutable Audit Trail"]
+    E --> L["Locked University Report & INR Summary"]
     K --> L
 ```
 
 ---
 
-## 🚀 The 4 Integrated Solutions
+## Quick Start
 
-### 1. Daily Attendance Reconciliation Desk
-* **Timetable Comparison Matrix**: Pairs recorded punches against class start times (09:30 AM) and shift exits (17:00 PM).
-* **Auto-Suggest Timetable Pairing**: Algorithmic engine infers missing records from student LMS rosters and timetable data.
-* **One-Click Regularization**: Resolve missing punches instantly with an immutable audit log.
+Zero build steps or external dependencies required.
 
-<p align="center">
-  <img src="assets/screenshots/02-reconciliation.png" width="95%" alt="Attendance Reconciliation Desk" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" />
-</p>
-
----
-
-### 2. Automated Reminders & Alerts Dispatcher
-* **Rule #1 (09:15 AM Pre-Class Entry)**: Warns mentors without punches 15 minutes before 09:30 AM classes.
-* **Rule #2 (16:45 PM Shift-End Safeguard)**: Proactively reminds lab mentors 15 minutes before 17:00 PM to record sign-out.
-* **Rule #3 (09:40 AM Supervisor Escalation)**: Delivers an automated morning digest of late/unreported mentors to the lead.
-* **Interactive WhatsApp Simulator**: Test message templates and two-way mentor responses in real time.
-
-<p align="center">
-  <img src="assets/screenshots/03-reminders-whatsapp.png" width="95%" alt="Automated Reminders & WhatsApp Simulator" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" />
-</p>
-
----
-
-### 3. Accountability Telemetry & Cohort Registry
-* **Live KPI Deck**: Deployed Mentors (20), Verified Complete, Active Exceptions, and Class Punctuality Rate.
-* **Search & Roster Filters**: Filter instantly by On-Time, Late Arrival, Missing Out, Missing In, or Absent.
-* **Fast Manual Punch Logging**: Record walk-in punches with coordinator notes and room assignments.
-
----
-
-### 4. University Exception Reporting & Formal Audit
-* **Discrepancy Registry**: Centralized clearinghouse for under-hours, unexcused tardiness, and punch gaps.
-* **Official University Audit Document**: Clean, printable formal audit report with university header, verification stamp, and Dean/Coordinator signature blocks.
-* **CSV Export**: One-click download of standardized attendance data for payroll integration.
-
-<p align="center">
-  <img src="assets/screenshots/05-university-audit-report.png" width="95%" alt="Official University Audit Report" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);" />
-</p>
-
----
-
-## ⚡ Quick Start
-
-No build tools, bundlers, or package installations required. Runs natively in any modern browser.
-
-### 1. Clone the repository
 ```bash
-git clone https://github.com/cipherschools/attendanceTrackingPlatform.git
-cd attendanceTrackingPlatform
-```
-
-### 2. Start a local server
-```bash
-# Using Python (recommended)
+# Serve locally with Python
 python -m http.server 3000
 
-# OR using Node.js
+# Or with Node.js
 npx serve .
 ```
 
-### 3. Open in browser
-Navigate to **`http://localhost:3000`** in your browser.
-
-> [!TIP]
-> Use the **"Import Excel Sheet"** button to load sample university attendance data or upload your own `.xlsx` / `.csv` file. You can reset to the baseline cohort anytime via the reset trigger.
+Open **`http://localhost:3000`** in your browser. Press **`⌘K`** (or **`Ctrl+K`**) anytime for Spotlight search.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-| Layer | Technology | Key Capabilities |
+| Layer | Technology | Highlights |
 | :--- | :--- | :--- |
-| **Design Language** | Apple Human Interface Guidelines (HIG) | macOS Sequoia frosted glass, iOS switches, Dynamic Island, squircle cards |
-| **Typography** | SF Pro & SF Mono (Apple System Fonts) | Legible telemetry data, tabular numerals (`tabular-nums`), punch ledgers |
-| **Frontend Core** | Semantic HTML5 & Modern CSS3 | Custom Apple design system, responsive layout, zero external CSS bloat |
-| **Logic & State** | Vanilla ECMAScript (ES6+) | Instant DOM reactivity, zero external build overhead |
-| **Data Persistence** | Browser `localStorage` | Seamless state persistence between tab reloads & sessions |
-| **Import / Export** | Client-side CSV & Matrix Parser | Instant Excel/CSV parsing and structured payroll CSV export |
+| **Design Language** | Apple India (`apple.com/in`) & HIG | Frosted glass navbars, obsidian hero stage, activity rings, Light/Dark themes |
+| **Typography** | SF Pro / Inter & SF Mono | Tight display tracking, `tabular-nums` alignment, crisp `₹` INR formatting |
+| **Application Engine** | Vanilla ES6+ JavaScript | Multi-campus `localStorage` persistence, real RFC-4180 CSV parser, SVG charts |
+| **Printing & Exports** | Native `@media print` & CSV Blobs | Clean PDF audit print layout plus attendance, SLA, and audit trail CSV exports |
 
 ---
 
 <p align="center">
-  <sub>CipherTrack is maintained by the CipherSchools EdTech Operations & University Delivery Team.</sub>
+  <sub>CipherTrack is maintained by the CipherSchools EdTech Operations &amp; University Delivery Team.</sub>
 </p>
